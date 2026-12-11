@@ -1,5 +1,8 @@
 import {
+	createZip,
 	exportStandaloneHtml,
+	exportSvelteProject,
+	packageName,
 	FILE_EXTENSION,
 	MIME_TYPE,
 	parseDocument,
@@ -83,6 +86,18 @@ export function openFromDisk(): Promise<EidosDocument | null> {
 export function exportToDisk(doc: EidosDocument) {
 	const blob = new Blob([exportStandaloneHtml(doc)], { type: 'text/html' });
 	download(`${fileSlug(doc.title)}.html`, blob);
+}
+
+/** Descarga la página como proyecto de Svelte 5 con Vite, en un ZIP. */
+export function exportSvelteToDisk(doc: EidosDocument) {
+	const folder = packageName(doc.title);
+	const zip = createZip(
+		exportSvelteProject(doc).map((file) => ({
+			path: `${folder}/${file.path}`,
+			content: file.content
+		}))
+	);
+	download(`${folder}-svelte.zip`, new Blob([zip], { type: 'application/zip' }));
 }
 
 /**
