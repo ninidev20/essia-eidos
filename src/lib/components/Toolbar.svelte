@@ -10,6 +10,7 @@
 	} from '#lib/editor/files.ts';
 	import { VIEWPORTS } from '#lib/editor/labels.ts';
 	import type { CollabSession } from '#lib/collab/session.svelte.ts';
+	import EidosMark from './EidosMark.svelte';
 
 	let { editor, collab, onShare }: { editor: Editor; collab: CollabSession; onShare: () => void } =
 		$props();
@@ -38,7 +39,7 @@
 
 <div class="toolbar">
 	<div class="brand">
-		<span class="wordmark">ESSIA <strong>Eidos</strong></span>
+		<EidosMark />
 		<label class="title">
 			<span class="visually-hidden">Título de la página</span>
 			<input
@@ -119,17 +120,6 @@
 		min-width: 0;
 	}
 
-	.wordmark {
-		white-space: nowrap;
-		letter-spacing: 0.06em;
-		color: var(--texto-suave);
-	}
-
-	.wordmark strong {
-		color: var(--oro);
-		font-weight: 600;
-	}
-
 	.title {
 		flex: 1;
 		min-width: 0;
@@ -142,7 +132,11 @@
 	}
 
 	.live {
-		border-color: var(--seda);
+		border-color: var(--borde-oro);
+		background: rgba(243, 196, 118, 0.11);
+		color: var(--oro-brillo);
+		font-family: var(--mono);
+		font-size: 0.85rem;
 	}
 
 	.dot {
@@ -152,12 +146,19 @@
 		margin-right: 0.35rem;
 		border-radius: 50%;
 		background: var(--oro);
+		box-shadow: 0 0 10px var(--oro);
 	}
 
 	.primary {
-		background: var(--oro);
-		color: var(--fondo);
-		border-color: var(--oro);
-		font-weight: 600;
+		background: linear-gradient(135deg, #fff4da, var(--oro) 55%, #e5a94c);
+		color: var(--fondo-hondo);
+		border-color: transparent;
+		font-weight: 650;
+		box-shadow: 0 10px 28px -14px rgba(243, 196, 118, 0.8);
+	}
+
+	.primary:hover:not(:disabled) {
+		background: linear-gradient(135deg, #fff4da, #f8d288 55%, var(--oro));
+		border-color: transparent;
 	}
 </style>

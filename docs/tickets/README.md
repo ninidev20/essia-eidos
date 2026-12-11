@@ -15,4 +15,4 @@ Un archivo por ticket, con lo que lo bloquea. **Orden (Ricardo, 2026-12-11): pri
 | 09  | [Publicar el paquete npm](09-publicar-npm.md)                                              | falta publicar      |
 | 10  | [Desplegar la app](10-desplegar.md)                                                        | conectado (Builds)  |
 | 11  | [Servidor de señalización](11-senalizacion.md)                                             | hecho               |
-| 12  | [Diseño visual del editor](12-diseno-editor.md)                                            | listo               |
+| 12  | [Diseño visual del editor](12-diseno-editor.md)                                            | hecho               |

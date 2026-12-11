@@ -140,7 +140,9 @@
 		left: calc(var(--depth) * 0.85rem);
 		right: 0;
 		height: 2px;
-		background: var(--seda);
+		border-radius: 2px;
+		background: var(--oro);
+		box-shadow: 0 0 8px var(--oro);
 		pointer-events: none;
 	}
 
@@ -153,7 +155,7 @@
 	}
 
 	.layers li.drop-inside button {
-		outline: 2px dashed var(--seda);
+		outline: 2px dashed var(--oro);
 		outline-offset: -2px;
 	}
 
@@ -162,6 +164,7 @@
 		text-align: left;
 		background: transparent;
 		border-color: transparent;
+		border-radius: var(--radio-sm);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -172,7 +175,8 @@
 	}
 
 	.layers button[aria-current='true'] {
-		border-color: var(--seda);
-		background: var(--panel-2);
+		border-color: var(--borde-oro);
+		background: rgba(243, 196, 118, 0.1);
+		color: var(--oro-brillo);
 	}
 </style>

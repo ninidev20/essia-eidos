@@ -100,19 +100,27 @@
 	dialog {
 		width: min(32rem, calc(100vw - 2rem));
 		padding: 1.25rem 1.4rem 1.4rem;
-		border: 1px solid var(--borde);
-		border-radius: 0.9rem;
-		background: var(--panel);
+		border: 1px solid var(--borde-oro);
+		border-radius: var(--radio);
+		background: linear-gradient(180deg, #1d1338, #130d26);
 		color: var(--texto);
+		box-shadow:
+			0 30px 80px -30px rgba(4, 2, 10, 0.95),
+			inset 0 1px 0 rgba(255, 244, 218, 0.12);
 	}
 
 	dialog::backdrop {
-		background: rgb(5 2 15 / 0.6);
+		background: rgb(5 2 15 / 0.66);
+		backdrop-filter: blur(4px);
 	}
 
 	h2 {
 		margin: 0 2rem 0.75rem 0;
-		font-size: 1.15rem;
+		font-family: var(--serif);
+		font-size: 1.6rem;
+		font-style: italic;
+		font-weight: 600;
+		color: var(--oro-brillo);
 	}
 
 	p {
@@ -143,7 +151,7 @@
 
 	.link input {
 		width: 100%;
-		font-family: ui-monospace, monospace;
+		font-family: var(--mono);
 		font-size: 0.85rem;
 	}
 
@@ -167,9 +175,9 @@
 	}
 
 	.primary {
-		background: var(--oro);
-		color: var(--fondo);
-		border-color: var(--oro);
-		font-weight: 600;
+		background: linear-gradient(135deg, #fff4da, var(--oro) 55%, #e5a94c);
+		color: var(--fondo-hondo);
+		border-color: transparent;
+		font-weight: 650;
 	}
 </style>

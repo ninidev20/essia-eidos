@@ -57,15 +57,19 @@
 		margin: 0;
 		font-family: var(--mono);
 		font-size: 0.75rem;
-		color: var(--texto-suave);
+		letter-spacing: 0.06em;
+		color: var(--texto-tenue);
 	}
 
 	iframe {
 		flex: 1;
 		min-height: 32rem;
 		max-width: none;
-		border: 1px solid var(--borde);
+		border: 1px solid var(--borde-oro);
 		border-radius: var(--radio);
 		background: #fff;
+		box-shadow:
+			0 30px 80px -40px rgba(4, 2, 10, 0.95),
+			0 0 0 6px rgba(250, 245, 236, 0.025);
 	}
 </style>

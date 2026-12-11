@@ -161,7 +161,10 @@
 	header {
 		grid-area: header;
 		border-bottom: 1px solid var(--borde);
-		background: var(--panel);
+		background: rgba(14, 9, 29, 0.78);
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
+		box-shadow: inset 0 -1px 0 rgba(243, 196, 118, 0.08);
 	}
 
 	#tools {
@@ -172,6 +175,8 @@
 		padding: 1rem;
 		background: var(--panel);
 		border-right: 1px solid var(--borde);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
 	}
 
 	main {
@@ -184,6 +189,8 @@
 		padding: 1rem;
 		background: var(--panel);
 		border-left: 1px solid var(--borde);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
 	}
 
 	.waiting {
@@ -215,7 +222,8 @@
 		padding: 0.5rem 0.9rem;
 		border-top: 1px solid var(--borde);
 		font-size: 0.8rem;
-		color: var(--texto-suave);
+		color: var(--texto-tenue);
+		background: rgba(11, 7, 24, 0.72);
 	}
 
 	footer p {
