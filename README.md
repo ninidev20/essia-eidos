@@ -24,7 +24,7 @@ bun run build
 
 ## Estructura
 
-- `packages/eidos-core/`: el núcleo (`@essia/eidos-core`), sin dependencias. Modelo de documento, operaciones, exportación y validación de archivos.
+- `packages/eidos-core/`: el núcleo (`essia-eidos-core`), sin dependencias. Modelo de documento, operaciones, exportación y validación de archivos.
 - `packages/eidos-collab/`: colaboración P2P por link (`@essia/eidos-collab`) con Yjs y WebRTC.
 - `src/`: la app SvelteKit del editor.
 

@@ -1,4 +1,4 @@
-import { exportStandaloneHtml, type EidosDocument } from '@essia/eidos-core';
+import { exportStandaloneHtml, type EidosDocument } from 'essia-eidos-core';
 
 const CSP =
 	"default-src 'none'; img-src data: https:; style-src 'unsafe-inline'; script-src 'unsafe-inline'";

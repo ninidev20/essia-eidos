@@ -10,7 +10,7 @@ import {
 	writeDocument,
 	type SignalingState
 } from '@essia/eidos-collab';
-import type { EidosDocument } from '@essia/eidos-core';
+import type { EidosDocument } from 'essia-eidos-core';
 import * as Y from 'yjs';
 import type { CollabSink, Editor } from '#lib/editor/editor.svelte.ts';
 import { SIGNALING_URL } from './config.ts';

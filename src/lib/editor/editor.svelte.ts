@@ -11,7 +11,7 @@ import {
 	type NodeProps,
 	type NodeType,
 	type StyleProperty
-} from '@essia/eidos-core';
+} from 'essia-eidos-core';
 import { insertionPoint } from './insertion.ts';
 
 const HISTORY_LIMIT = 100;

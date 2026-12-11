@@ -25,7 +25,8 @@
 		"test": "bun run test:core && bun run test:collab && bun run test:app",
 		"test:collab": "bun run --cwd packages/eidos-collab test",
 		"test:core": "bun run --cwd packages/eidos-core test",
-		"test:app": "node --test tests/*.test.ts"
+		"test:app": "node --conditions=essia-source --test tests/*.test.ts",
+		"build:core": "bun run --cwd packages/eidos-core build"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -47,7 +48,7 @@
 		"vite": "^8.3.8"
 	},
 	"dependencies": {
-		"@essia/eidos-core": "0.0.1",
+		"essia-eidos-core": "workspace:*",
 		"@essia/eidos-collab": "0.0.1",
 		"yjs": "^13.6.33"
 	}

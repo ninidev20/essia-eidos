@@ -1,22 +1,49 @@
 {
-	"name": "@essia/eidos-core",
-	"version": "0.0.1",
-	"private": true,
-	"description": "Núcleo de ESSIA Eidos: modelo de página neutral, operaciones puras y exportación determinista a HTML/CSS.",
+	"name": "essia-eidos-core",
+	"version": "0.1.0",
+	"description": "Núcleo de ESSIA Eidos: modelo de página neutral, operaciones puras y exportación determinista a HTML/CSS y Svelte.",
 	"license": "MPL-2.0",
 	"type": "module",
+	"keywords": [
+		"essia",
+		"eidos",
+		"page-builder",
+		"visual-editor",
+		"html",
+		"svelte",
+		"no-code"
+	],
+	"homepage": "https://eidos.essia.ninidev20.dev/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/ninidev20/essia-eidos.git",
+		"directory": "packages/eidos-core"
+	},
+	"bugs": "https://github.com/ninidev20/essia-eidos/issues",
+	"sideEffects": false,
 	"exports": {
 		".": {
-			"types": "./src/index.ts",
-			"default": "./src/index.ts"
+			"essia-source": "./src/index.ts",
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
 		}
 	},
 	"files": [
-		"src",
+		"dist",
 		"LICENSE",
 		"README.md"
 	],
+	"engines": {
+		"node": ">=20"
+	},
 	"scripts": {
-		"test": "node --test tests/*.test.ts"
+		"build": "rm -rf dist && tsc -p tsconfig.build.json",
+		"prepack": "bun run build",
+		"test": "node --test tests/*.test.ts",
+		"test:dist": "node --test tests/dist.test.mjs",
+		"prepublishOnly": "bun run test && bun run test:dist"
+	},
+	"devDependencies": {
+		"typescript": "^6.0.3"
 	}
 }

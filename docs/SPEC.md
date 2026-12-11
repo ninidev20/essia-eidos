@@ -38,7 +38,7 @@ Eidos es un editor visual de páginas web que corre entero en el navegador. Una 
 
 ```
 essia-eidos/
-├── packages/eidos-core/   @essia/eidos-core · MPL-2.0 · sin dependencias
+├── packages/eidos-core/   essia-eidos-core · MPL-2.0 · sin dependencias
 │   └── modelo, operaciones puras, exportar HTML/CSS, leer y validar .eidos
 └── src/                   app SvelteKit · AGPL-3.0-or-later
     ├── lib/editor/        estado del editor, archivos, vista previa
