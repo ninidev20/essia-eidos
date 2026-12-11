@@ -20,6 +20,20 @@ void describe('guardar y abrir archivos .eidos', async () => {
 		assert.throws(() => parseDocument('no json'), /no es un archivo de Eidos/);
 	});
 
+	await it('rechaza ids que podrían inyectar HTML o CSS', () => {
+		const doc = createDocument('x');
+		const evil = 'x" onmouseover="alert(1)';
+		const json = {
+			...doc,
+			nodes: {
+				...doc.nodes,
+				root: { ...doc.nodes.root, children: [evil] },
+				[evil]: { id: evil, type: 'text', props: { text: 'hola' }, style: {}, children: [] }
+			}
+		};
+		assert.throws(() => parseDocument(JSON.stringify(json)), /id no válido/);
+	});
+
 	await it('rechaza versiones futuras que no sabe leer', () => {
 		const doc = createDocument('x');
 		const text = JSON.stringify({ ...doc, version: 99 });

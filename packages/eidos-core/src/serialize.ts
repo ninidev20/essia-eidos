@@ -5,6 +5,7 @@
 import {
 	CURRENT_VERSION,
 	isBreakpoint,
+	isNodeId,
 	isNodeType,
 	isSafeStyleValue,
 	isStyleProperty,
@@ -46,6 +47,7 @@ export function parseDocument(text: string): EidosDocument {
 	if (!isRecord(data.nodes)) fail('faltan los bloques.');
 	const nodes = data.nodes;
 	for (const [id, raw] of Object.entries(nodes)) {
+		if (!isNodeId(id)) fail('hay un bloque con un id no válido.');
 		if (!isRecord(raw) || raw.id !== id) fail(`el bloque «${id}» está mal formado.`);
 		if (!isNodeType(raw.type)) fail(`el bloque «${id}» tiene un tipo desconocido.`);
 		if (!isRecord(raw.props)) fail(`el bloque «${id}» no tiene propiedades.`);

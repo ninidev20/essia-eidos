@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import {
+	isNodeId,
 	BREAKPOINTS,
 	type Breakpoint,
 	type EidosDocument,
@@ -43,6 +44,8 @@ export function safeImageSrc(value: string | undefined): string {
 }
 
 function className(node: EidosNode): string {
+	// El id ya se valida al abrir un archivo; esto es una segunda barrera.
+	if (!isNodeId(node.id)) throw new Error('Id de bloque no válido.');
 	return `e-${node.id}`;
 }
 

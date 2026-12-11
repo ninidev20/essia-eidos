@@ -86,6 +86,15 @@ export function canHaveChildren(type: NodeType): boolean {
 	return CONTAINERS.has(type);
 }
 
+/**
+ * Un id de bloque es una letra seguida de letras o números (máximo 64).
+ * Se usa como nombre de clase CSS y atributo HTML, así que no puede llevar
+ * comillas, espacios ni símbolos.
+ */
+export function isNodeId(value: unknown): value is string {
+	return typeof value === 'string' && /^[a-zA-Z][a-zA-Z0-9]{0,63}$/.test(value);
+}
+
 export function isNodeType(value: unknown): value is NodeType {
 	return typeof value === 'string' && (NODE_TYPES as readonly string[]).includes(value);
 }
