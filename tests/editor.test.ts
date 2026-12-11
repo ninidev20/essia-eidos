@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { addNode, createDocument } from 'essia-eidos-core';
 import { PREVIEW_SHELL, previewUpdate } from '../src/lib/editor/preview.ts';
 import { flattenTree, nodeLabel, VIEWPORTS } from '../src/lib/editor/labels.ts';
@@ -31,6 +32,29 @@ void describe('vista previa del lienzo', async () => {
 
 	await it('el lienzo solo acepta cambios de la ventana del editor', () => {
 		assert.match(PREVIEW_SHELL, /event\.source !== parent/);
+	});
+
+	await it('responde a la app aunque esta empiece a escuchar tarde', () => {
+		// La página llega del servidor: el lienzo avisa «listo» antes de que la
+		// app escuche. Al preguntarle, debe volver a avisar y luego pintar.
+		const script = /<script>([\s\S]*)<\/script>/.exec(PREVIEW_SHELL)?.[1] ?? '';
+		const elements: Record<string, { textContent: string; innerHTML: string }> = {};
+		const element = (id: string) => (elements[id] ??= { textContent: '', innerHTML: '' });
+		const sent: unknown[] = [];
+		const listeners: ((event: { source: unknown; data: unknown }) => void)[] = [];
+		const parent = { postMessage: (data: unknown) => sent.push(data) };
+		const document = { getElementById: element, addEventListener: () => {} };
+		const addEventListener = (_type: string, fn: (typeof listeners)[number]) => listeners.push(fn);
+		runInNewContext(script, { document, addEventListener, parent, Element: class {} });
+		sent.length = 0;
+		const dispatch = (data: unknown) => {
+			for (const fn of listeners) fn({ source: parent, data });
+		};
+		dispatch({ type: 'eidos-ping' });
+		assert.equal(JSON.stringify(sent), JSON.stringify([{ type: 'eidos-ready' }]));
+		const { doc } = sample();
+		dispatch(previewUpdate(doc, null));
+		assert.match(element('eidos-content').innerHTML, /data-eidos-id="n2"/);
 	});
 
 	await it('un cambio de selección no cambia el marcado (no recarga)', () => {

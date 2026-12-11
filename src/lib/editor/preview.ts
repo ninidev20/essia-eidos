@@ -16,6 +16,10 @@ const FRAME_SCRIPT = `(() => {
 	addEventListener('message', (event) => {
 		if (event.source !== parent) return;
 		const data = event.data;
+		if (data && data.type === 'eidos-ping') {
+			parent.postMessage({ type: 'eidos-ready' }, '*');
+			return;
+		}
 		if (!data || data.type !== 'eidos-render') return;
 		if (typeof data.html === 'string' && data.html !== last) {
 			content.innerHTML = data.html;
