@@ -81,6 +81,6 @@ Abrir o importar HTML ya hecho (decisión de Ricardo, 2026-12-11), plantillas, f
 
 1. ~~**Señalización P2P**~~: decidido el 2026-12-11, Worker propio (A). Ver [ADR 0001](adr/0001-senalizacion-propia.md).
 2. ~~**Nombre del paquete npm**~~: decidido el 2026-12-11, `essia-eidos-core`.
-3. ~~**Dirección visual del editor**~~: decidido el 2026-12-11, sigue el estilo del sitio en versión sobria de herramienta.
+3. ~~**Dirección visual del editor**~~: decidido el 2026-12-11, sigue el estilo del sitio (Atelier Crepuscular).
 4. ~~**Editar archivos existentes**~~: decidido el 2026-12-11, solo desde cero.
 5. ~~**Subdominio**~~: decidido el 2026-12-11, `eidos.essia.ninidev20.dev`. Falta conectar Workers Builds a este repo para publicarlo.
