@@ -5,15 +5,15 @@ Editor visual de páginas web que corre entero en el navegador, pensado para gen
 ## Documento
 
 **Proyecto**:
-Una página web en construcción en Eidos, con todos sus bloques y estilos. Es lo que se guarda y se comparte.
-_Avoid_: documento, diseño, archivo
+Lo que la persona arma en Eidos: una página web en construcción, con todos sus bloques y estilos. Es lo que se guarda y se comparte (decidido por Ricardo el 2026-12-11).
+_Avoid_: documento, diseño, archivo, «página» (página es un bloque)
 
 **Archivo .eidos**:
 La copia de un proyecto guardada en el equipo de la persona. Es la fuente de verdad: lo que no está en un archivo .eidos o en el respaldo del navegador no existe.
 _Avoid_: export, guardado
 
 **Bloque**:
-Cada pieza de un proyecto: página, sección, columna, título, texto, botón o imagen. Un bloque puede contener otros.
+Cada pieza de un proyecto: página, sección, columna, título, texto, botón o imagen. Un bloque puede contener otros. La **página** es el bloque de más afuera, que contiene a todos los demás.
 _Avoid_: nodo, elemento, componente
 
 **Tamaño de pantalla**:
