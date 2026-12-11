@@ -13,4 +13,4 @@ Un archivo por ticket, con lo que lo bloquea. Estado: `hecho`, `listo`, `bloquea
 | 07  | [Lienzo sin parpadeo](07-lienzo-sin-parpadeo.md)                                           | listo                   |
 | 08  | [Arrastrar y soltar en capas](08-arrastrar-soltar.md)                                      | listo                   |
 | 09  | [Publicar el paquete npm](09-publicar-npm.md)                                              | decisión (nombre)       |
-| 10  | [Desplegar la app](10-desplegar.md)                                                        | bloqueado (Builds)      |
+| 10  | [Desplegar la app](10-desplegar.md)                                                        | conectado (Builds)      |
