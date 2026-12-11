@@ -4,21 +4,41 @@
 	import Canvas from '#lib/components/Canvas.svelte';
 	import Inspector from '#lib/components/Inspector.svelte';
 	import LayerTree from '#lib/components/LayerTree.svelte';
+	import ShareDialog from '#lib/components/ShareDialog.svelte';
 	import Toolbar from '#lib/components/Toolbar.svelte';
+	import { CollabSession } from '#lib/collab/session.svelte.ts';
 	import { Editor } from '#lib/editor/editor.svelte.ts';
 	import { loadAutosave, writeAutosave } from '#lib/editor/files.ts';
 
 	const editor = new Editor();
+	const collab = new CollabSession(editor);
+	let share = $state<{ open(): void }>();
 	let ready = $state(false);
+
+	function joinFromHash() {
+		collab.joinFromHash(location.hash).catch((error: unknown) => {
+			editor.message = {
+				kind: 'error',
+				text: error instanceof Error ? error.message : String(error)
+			};
+		});
+	}
 
 	onMount(() => {
 		const saved = loadAutosave();
 		if (saved) editor.load(saved);
 		ready = true;
+		joinFromHash();
+		window.addEventListener('hashchange', joinFromHash);
+		return () => {
+			window.removeEventListener('hashchange', joinFromHash);
+			collab.leave();
+		};
 	});
 
+	// La página compartida de otra persona no reemplaza la tuya guardada aquí.
 	$effect(() => {
-		if (ready) writeAutosave(editor.doc);
+		if (ready && collab.role !== 'guest') writeAutosave(editor.doc);
 	});
 
 	function isTyping(target: EventTarget | null) {
@@ -61,7 +81,8 @@
 
 <div class="layout">
 	<header>
-		<Toolbar {editor} />
+		<Toolbar {editor} {collab} onShare={() => share?.open()} />
+		<ShareDialog bind:this={share} {collab} />
 	</header>
 
 	<aside id="tools" aria-label="Bloques y capas">
@@ -70,7 +91,18 @@
 	</aside>
 
 	<main>
-		<Canvas {editor} />
+		{#if collab.waiting}
+			<div class="waiting" role="status">
+				<p>Esperando la página compartida…</p>
+				<p class="small">
+					Llega cuando alguien que ya está en la sala esté conectado. Si nadie responde, pide que te
+					compartan el link otra vez.
+				</p>
+				<button type="button" onclick={() => collab.leave()}>Volver a mi página</button>
+			</div>
+		{:else}
+			<Canvas {editor} />
+		{/if}
 	</main>
 
 	<aside id="properties" aria-label="Propiedades del bloque">
@@ -152,6 +184,26 @@
 		padding: 1rem;
 		background: var(--panel);
 		border-left: 1px solid var(--borde);
+	}
+
+	.waiting {
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 0.5rem;
+		height: 100%;
+		padding: 2rem;
+		text-align: center;
+	}
+
+	.waiting p {
+		margin: 0;
+		max-width: 28rem;
+	}
+
+	.waiting .small {
+		color: var(--texto-suave);
+		font-size: 0.9rem;
 	}
 
 	footer {

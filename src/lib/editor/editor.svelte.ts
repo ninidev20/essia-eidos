@@ -16,6 +16,22 @@ import { insertionPoint } from './insertion.ts';
 
 const HISTORY_LIMIT = 100;
 
+/**
+ * Mientras se colabora, los cambios van a un documento compartido y el
+ * deshacer lo lleva ese documento (para no deshacer lo que hizo otra persona).
+ */
+export interface CollabSink {
+	readonly canUndo: boolean;
+	readonly canRedo: boolean;
+	/** Mientras no llega el documento compartido no se puede editar. */
+	readonly waiting: boolean;
+	/** Prefijo para que los ids de bloque no choquen con los de otras personas. */
+	readonly idPrefix: string;
+	push(before: EidosDocument, after: EidosDocument): void;
+	undo(): void;
+	redo(): void;
+}
+
 /** Estado del editor. Todo vive en el navegador; no hay servidor ni cuenta. */
 export class Editor {
 	doc = $state.raw<EidosDocument>(createDocument('Mi página'));
@@ -23,19 +39,31 @@ export class Editor {
 	breakpoint = $state<Breakpoint>('base');
 	message = $state<{ kind: 'error' | 'info'; text: string } | null>(null);
 
+	/** Conexión con la sala de colaboración, si hay una. */
+	sink = $state.raw<CollabSink | null>(null);
+
 	#past = $state.raw<EidosDocument[]>([]);
 	#future = $state.raw<EidosDocument[]>([]);
 
-	canUndo = $derived(this.#past.length > 0);
-	canRedo = $derived(this.#future.length > 0);
+	canUndo = $derived(this.sink ? this.sink.canUndo : this.#past.length > 0);
+	canRedo = $derived(this.sink ? this.sink.canRedo : this.#future.length > 0);
 	selectedNode = $derived(this.selected ? this.doc.nodes[this.selected] : undefined);
 
 	/** Aplica un cambio puro al documento y lo guarda en el historial. */
 	apply(change: (doc: EidosDocument) => EidosDocument): boolean {
+		if (this.sink?.waiting) {
+			this.message = { kind: 'info', text: 'Espera a que llegue la página compartida.' };
+			return false;
+		}
 		try {
-			const next = change(this.doc);
-			this.#past = [...this.#past.slice(-HISTORY_LIMIT + 1), this.doc];
-			this.#future = [];
+			const before = this.doc;
+			const next = change(before);
+			if (this.sink) {
+				this.sink.push(before, next);
+			} else {
+				this.#past = [...this.#past.slice(-HISTORY_LIMIT + 1), before];
+				this.#future = [];
+			}
 			this.doc = next;
 			this.message = null;
 			return true;
@@ -49,6 +77,7 @@ export class Editor {
 	}
 
 	undo() {
+		if (this.sink) return this.sink.undo();
 		const previous = this.#past.at(-1);
 		if (!previous) return;
 		this.#past = this.#past.slice(0, -1);
@@ -58,6 +87,7 @@ export class Editor {
 	}
 
 	redo() {
+		if (this.sink) return this.sink.redo();
 		const next = this.#future[0];
 		if (!next) return;
 		this.#future = this.#future.slice(1);
@@ -68,17 +98,38 @@ export class Editor {
 
 	/** Reemplaza el documento entero (abrir archivo, nuevo). Limpia el historial. */
 	load(doc: EidosDocument) {
+		// En una sala, abrir un archivo es un cambio más que ven todos.
+		if (this.sink) {
+			if (this.apply(() => doc)) this.selected = null;
+			return;
+		}
 		this.doc = doc;
 		this.#past = [];
 		this.#future = [];
 		this.selected = null;
 	}
 
+	/** Muestra lo que llegó de otra persona (o de deshacer en una sala). */
+	receive(doc: EidosDocument) {
+		this.doc = doc;
+		this.#keepSelection();
+	}
+
+	/** Vuelve a editar solo, con el documento que se indique. */
+	detach(doc: EidosDocument = this.doc) {
+		this.sink = null;
+		this.doc = doc;
+		this.#past = [];
+		this.#future = [];
+		this.#keepSelection();
+	}
+
 	add(type: Exclude<NodeType, 'page'>) {
 		const { parent, index } = insertionPoint(this.doc, this.selected);
 		let created = '';
+		const idPrefix = this.sink?.idPrefix;
 		const ok = this.apply((doc) => {
-			const result = addNode(doc, parent, type, index);
+			const result = addNode(doc, parent, type, index, { idPrefix });
 			created = result.id;
 			return result.doc;
 		});

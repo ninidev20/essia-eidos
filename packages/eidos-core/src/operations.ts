@@ -61,18 +61,32 @@ function insertAt(list: string[], id: string, index?: number): string[] {
 	return next;
 }
 
+export interface AddNodeOptions {
+	/**
+	 * Letras que se ponen en el id para que dos personas editando a la vez
+	 * no creen bloques con el mismo id (ej. «kq» da n kq 1 → «nkq1»).
+	 */
+	idPrefix?: string;
+}
+
 export function addNode(
 	doc: EidosDocument,
 	parentId: string,
 	type: NodeType,
-	index?: number
+	index?: number,
+	options: AddNodeOptions = {}
 ): { doc: EidosDocument; id: string } {
 	const parent = getNode(doc, parentId);
 	if (!canHaveChildren(parent.type)) {
 		throw new Error(`El bloque «${parent.type}» no puede contener otros bloques.`);
 	}
 	if (type === 'page') throw new Error('Solo puede haber una página raíz.');
-	const id = `n${doc.nextId}`;
+	const prefix = options.idPrefix ?? '';
+	if (!/^[a-z]{0,8}$/.test(prefix))
+		throw new Error('El prefijo de id solo admite letras minúsculas.');
+	let counter = doc.nextId;
+	let id = `n${prefix}${counter}`;
+	while (Object.hasOwn(doc.nodes, id)) id = `n${prefix}${++counter}`;
 	const style = defaultStyle(type);
 	const node: EidosNode = {
 		id,
@@ -85,7 +99,7 @@ export function addNode(
 		id,
 		doc: {
 			...doc,
-			nextId: doc.nextId + 1,
+			nextId: counter + 1,
 			nodes: {
 				...doc.nodes,
 				[id]: node,

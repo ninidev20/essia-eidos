@@ -4,7 +4,7 @@
 
 - **Publicar = fusionar a `main`** (cuando Workers Builds esté conectado). Trabaja en ramas y PR; no fusiones sin el visto bueno de Ricardo.
 - **npm** con workspaces (`packages/*`). No agregues lockfiles de otros gestores.
-- **Licencias:** la app es `AGPL-3.0-or-later`; `packages/eidos-core` es `MPL-2.0` (cada archivo lleva su cabecera MPL). Un paquete npm nuevo va con MPL-2.0.
+- **Licencias:** la app es `AGPL-3.0-or-later`; `packages/eidos-core` y `packages/eidos-collab` son `MPL-2.0` (cada archivo lleva su cabecera MPL). Un paquete npm nuevo va con MPL-2.0.
 - **P2P y sin registro (regla de Ricardo, 2026-12-11):** nada de cuentas, login ni guardar documentos en un servidor. Todo corre en el navegador; colaborar es entre navegadores.
 - **NiniDev20 no usa nada de R. Sanjur** (RS ID, RS Pay, `rsanjur-dev`).
 - **El núcleo es puro:** sin DOM, sin dependencias, determinista. Todo lo que entra de un archivo ajeno se valida en `parseDocument`.

@@ -3,8 +3,10 @@
 	import type { Editor } from '#lib/editor/editor.svelte.ts';
 	import { exportToDisk, openFromDisk, saveToDisk } from '#lib/editor/files.ts';
 	import { VIEWPORTS } from '#lib/editor/labels.ts';
+	import type { CollabSession } from '#lib/collab/session.svelte.ts';
 
-	let { editor }: { editor: Editor } = $props();
+	let { editor, collab, onShare }: { editor: Editor; collab: CollabSession; onShare: () => void } =
+		$props();
 
 	async function open() {
 		try {
@@ -19,7 +21,10 @@
 	}
 
 	function startNew() {
-		if (confirm('¿Empezar una página nueva? Lo que no hayas guardado en un archivo se pierde.')) {
+		const warning = collab.active
+			? '¿Empezar una página nueva? También se borra para todas las personas de la sala.'
+			: '¿Empezar una página nueva? Lo que no hayas guardado en un archivo se pierde.';
+		if (confirm(warning)) {
 			editor.load(createDocument('Mi página'));
 		}
 	}
@@ -44,6 +49,17 @@
 		<button type="button" onclick={() => saveToDisk(editor.doc)}>Guardar</button>
 		<button type="button" class="primary" onclick={() => exportToDisk(editor.doc)}>
 			Exportar HTML
+		</button>
+	</div>
+
+	<div class="group" role="group" aria-label="Colaborar">
+		<button type="button" class:live={collab.active} onclick={onShare}>
+			{#if collab.active}
+				<span class="dot" aria-hidden="true"></span>
+				En sala · {collab.peers + 1}
+			{:else}
+				Compartir
+			{/if}
 		</button>
 	</div>
 
@@ -103,6 +119,19 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.35rem;
+	}
+
+	.live {
+		border-color: var(--seda);
+	}
+
+	.dot {
+		display: inline-block;
+		width: 0.5rem;
+		height: 0.5rem;
+		margin-right: 0.35rem;
+		border-radius: 50%;
+		background: var(--oro);
 	}
 
 	.primary {

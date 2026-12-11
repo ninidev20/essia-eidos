@@ -12,6 +12,23 @@ import {
 } from '../src/index.ts';
 
 void describe('documento nuevo', async () => {
+	await it('con prefijo de id, dos personas no crean el mismo id', () => {
+		const doc = createDocument('x');
+		const a = addNode(doc, 'root', 'text', undefined, { idPrefix: 'ana' });
+		const b = addNode(doc, 'root', 'text', undefined, { idPrefix: 'beto' });
+		assert.equal(a.id, 'nana1');
+		assert.equal(b.id, 'nbeto1');
+		assert.throws(() => addNode(doc, 'root', 'text', undefined, { idPrefix: 'X"' }), /prefijo/);
+	});
+
+	await it('si el id ya existe, busca el siguiente libre', () => {
+		let doc = createDocument('x');
+		doc = addNode(doc, 'root', 'text').doc;
+		const again = addNode({ ...doc, nextId: 1 }, 'root', 'text');
+		assert.equal(again.id, 'n2');
+		assert.equal(again.doc.nextId, 3);
+	});
+
 	await it('empieza con una página raíz vacía y un título', () => {
 		const doc = createDocument('Mi página');
 		assert.equal(doc.format, 'essia-eidos');
