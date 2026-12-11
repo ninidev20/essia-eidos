@@ -1,14 +1,14 @@
 # 11 · Servidor de señalización
 
-**Estado:** listo · va primero (Ricardo, 2026-12-11). Ver [ADR 0001](../adr/0001-senalizacion-propia.md).
+**Estado:** en curso · va primero (Ricardo, 2026-12-11). Código en `senal/`; falta conectar el despliegue. Ver [ADR 0001](../adr/0001-senalizacion-propia.md).
 
 ## Qué hacer
 
-- Verificar límites y costo del plan gratis de Durable Objects y avisar a Ricardo antes de construir si habría cobro.
-- Worker propio en Cloudflare con un Durable Object por sala: WebSocket que reenvía los mensajes cifrados entre los navegadores de la sala, sin guardar nada.
-- Límites básicos contra abuso: tamaño de mensaje, personas por sala y salas por conexión.
-- Configurar `VITE_EIDOS_SIGNALING_URL` en la app del PR #2.
-- Desplegar con el CLI `cf`, igual que la app.
+- [x] Verificar límites y costo del plan gratis de Durable Objects: no cobra (100 000 peticiones y 13 000 GB-s por día; si se pasa, deja de conectar hasta el día siguiente).
+- [x] Worker propio en Cloudflare con un Durable Object por sala: WebSocket que reenvía los mensajes cifrados entre los navegadores de la sala, sin guardar nada. Propuesta de Klarihel: Worker `essia-senal` en `senal.essia.ninidev20.dev`, para que otras herramientas de ESSIA lo usen también.
+- [x] Límites básicos contra abuso: 16 personas por sala, 200 000 caracteres por mensaje, 120 mensajes cada 10 s por conexión, solo desde Eidos o `localhost`. Cada conexión entra a una sola sala.
+- [ ] Configurar `VITE_EIDOS_SIGNALING_URL` en la app del PR #2.
+- [ ] Desplegar con el CLI `cf`, igual que la app: Workers Builds con directorio raíz `senal` (pasos en `senal/README.md`).
 
 ## Hecho cuando
 
