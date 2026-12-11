@@ -13,6 +13,7 @@ Eidos es un editor visual de páginas web que corre entero en el navegador. Una 
 | 2026-12-09 | Una sola app web de edición y prototipado visual de páginas, más un paquete npm que comparte el núcleo.                                                                                                                   |
 | 2026-12-09 | Repos `essia-*` en la cuenta personal `ninidev20`, sin organización.                                                                                                                                                      |
 | 2026-12-11 | Bun como gestor de paquetes (antes npm).                                                                                                                                                                                  |
+| 2026-12-11 | Dominio de la app: `eidos.essia.ninidev20.dev` (Custom Domain del Worker `essia-eidos`).                                                                                                                                  |
 | 2026-12-08 | Despliegue con Cloudflare Workers Builds: fusionar a `main` publica.                                                                                                                                                      |
 | 2026-12-10 | Público: gente que **no sabe programar**. Exporta a HTML/CSS sin framework, y luego a React, Svelte u otros.                                                                                                              |
 | 2026-12-11 | Licencias: la app `AGPL-3.0-or-later`; los paquetes npm `MPL-2.0`.                                                                                                                                                        |
@@ -76,4 +77,4 @@ Colaboración P2P (ticket 03), exportar a Svelte y React (tickets 05 y 06), arra
 2. **Nombre del paquete npm:** `@essia/eidos-core` es provisional. El scope `@essia` no está verificado en npm.
 3. **Dirección visual del editor:** hoy usa la paleta Atelier Crepuscular del sitio de forma sencilla. ¿Se diseña aparte o se sigue al sitio?
 4. **Editar archivos existentes:** la investigación del 2026-12-10 dejó abierto si Eidos también abre HTML ya hecho o solo crea páginas desde cero. Esta v0 solo crea desde cero.
-5. **Subdominio:** ¿`eidos.ninidev20.dev`, `essia.ninidev20.dev/eidos` u otro? Hay que conectar Workers Builds a este repo para publicarlo.
+5. ~~**Subdominio**~~: decidido el 2026-12-11, `eidos.essia.ninidev20.dev`. Falta conectar Workers Builds a este repo para publicarlo.
