@@ -2,7 +2,17 @@
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"strict": true,
+		"allowImportingTsExtensions": true,
 		"types": ["$app/types", "node"]
 	},
-	"include": ["src", "vite.config.ts", "prettier.config.js", "eslint.config.js"]
+	"include": [
+		"src",
+		"tests",
+		"packages/eidos-core/src",
+		"packages/eidos-core/tests",
+		"vite.config.ts",
+		"cloudflare.config.ts",
+		"prettier.config.js",
+		"eslint.config.js"
+	]
 }
