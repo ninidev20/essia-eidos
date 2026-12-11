@@ -9,3 +9,4 @@ export * from './serialize.ts';
 export { defaultProps, defaultStyle } from './defaults.ts';
 export * from './export-svelte.ts';
 export * from './zip.ts';
+export * from './export-react.ts';

@@ -16,6 +16,7 @@ const html = exportStandaloneHtml(doc); // index.html completo
 ```
 
 - `parseDocument(text)` valida un archivo `.eidos` entero antes de usarlo.
+- `exportSvelteProject(doc)` y `exportReactProject(doc)`: el mismo diseño como proyecto de Svelte 5 o de React con Vite; `createZip(files)` los empaca.
 - `setStyle` solo acepta 17 propiedades CSS y valores que no pueden romper la hoja de estilos.
 
 ## Desarrollo
