@@ -7,3 +7,5 @@ export * from './operations.ts';
 export * from './export-html.ts';
 export * from './serialize.ts';
 export { defaultProps, defaultStyle } from './defaults.ts';
+export * from './export-svelte.ts';
+export * from './zip.ts';
