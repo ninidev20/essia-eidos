@@ -86,7 +86,7 @@
 		</div>
 		<p class="status" role="status" aria-live="polite">{peopleText} {networkText}</p>
 		<p class="hint">
-			Cualquiera con este link puede ver y cambiar la página. Cada quien puede usar Guardar para
+			Cualquiera con este link puede ver y cambiar el proyecto. Cada quien puede usar Guardar para
 			llevarse su copia.
 		</p>
 	{/if}

@@ -86,7 +86,7 @@ export class CollabSession implements CollabSink {
 			this.#editor.detach(this.#ownDoc);
 			this.#editor.message = {
 				kind: 'info',
-				text: 'Saliste de la sala y volviste a tu página. La compartida sigue con las demás personas.'
+				text: 'Saliste de la sala y volviste a tu proyecto. El compartido sigue con las demás personas.'
 			};
 		} else {
 			this.#editor.detach();

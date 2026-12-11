@@ -93,7 +93,7 @@
 	<main>
 		{#if collab.waiting}
 			<div class="waiting" role="status">
-				<p>Esperando la página compartida…</p>
+				<p>Esperando el proyecto compartido…</p>
 				<p class="small">
 					Llega cuando alguien que ya está en la sala esté conectado. Si nadie responde, pide que te
 					compartan el link otra vez.

@@ -1,18 +1,14 @@
 # 03 · Colaboración P2P por link
 
-**Estado:** en curso. La base está hecha (ver SPEC §5, «Lo que se implementó»); entre computadoras falta la señalización, que es decisión de Ricardo.
+**Estado:** listo · señalización decidida el 2026-12-11: Worker propio con Durable Object por sala ([ADR 0001](../adr/0001-senalizacion-propia.md)). Base en el PR #2.
 
 ## Qué hacer
 
-- [x] Botón «Compartir» que crea una sala con clave aleatoria y copia el link (`#sala=…`).
-- [x] Pasar el documento a `Y.Doc`; limpiar lo que llega de otros antes de usarlo.
-- [x] Deshacer con `Y.UndoManager`.
-- [x] Guardar `.eidos` sigue funcionando para cada persona.
-- [x] Sincronía entre pestañas del mismo navegador.
-- [ ] Servidor de señalización (A: Worker + Durable Object) o relés públicos (B), y configurar `VITE_EIDOS_SIGNALING_URL`.
-- [ ] Probarlo en navegadores reales, en dos redes distintas.
-- [ ] Mostrar qué bloque tiene elegido cada persona (awareness).
-- [ ] TURN opcional para redes estrictas.
+- Botón «Compartir» que crea una sala con clave aleatoria y copia el link (`#sala=…&clave=…`).
+- Pasar el documento a `Y.Doc` con un `Y.Map` de bloques; validar con `eidos-core` lo que llega de otros.
+- Mostrar quién está conectado y qué bloque tiene elegido cada persona (awareness).
+- Deshacer con `Y.UndoManager`.
+- Guardar `.eidos` sigue funcionando para cada persona.
 
 ## Hecho cuando
 

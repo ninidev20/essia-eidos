@@ -22,8 +22,8 @@
 
 	function startNew() {
 		const warning = collab.active
-			? '¿Empezar una página nueva? También se borra para todas las personas de la sala.'
-			: '¿Empezar una página nueva? Lo que no hayas guardado en un archivo se pierde.';
+			? '¿Empezar un proyecto nuevo? También se borra para todas las personas de la sala.'
+			: '¿Empezar un proyecto nuevo? Lo que no hayas guardado en un archivo se pierde.';
 		if (confirm(warning)) {
 			editor.load(createDocument('Mi página'));
 		}
