@@ -12,6 +12,7 @@ import {
 	type NodeType,
 	type StyleProperty
 } from 'essia-eidos-core';
+import { indentTarget, outdentTarget, type DropTarget } from './drop.ts';
 import { insertionPoint } from './insertion.ts';
 
 const HISTORY_LIMIT = 100;
@@ -168,6 +169,26 @@ export class Editor {
 		const index = siblings.indexOf(id) + direction;
 		if (index < 0 || index >= siblings.length) return;
 		this.apply((doc) => moveNode(doc, id, parent, index));
+	}
+
+	/** Mueve un bloque a otro padre e índice (arrastrar y soltar en capas). */
+	move(id: string, target: DropTarget | null) {
+		if (!target) return false;
+		const ok = this.apply((doc) => moveNode(doc, id, target.parent, target.index));
+		if (ok) this.selected = id;
+		return ok;
+	}
+
+	/** Mete el bloque elegido en el contenedor de arriba. */
+	indent() {
+		const id = this.selected;
+		if (id) this.move(id, indentTarget(this.doc, id));
+	}
+
+	/** Saca el bloque elegido de su contenedor. */
+	outdent() {
+		const id = this.selected;
+		if (id) this.move(id, outdentTarget(this.doc, id));
 	}
 
 	#keepSelection() {
