@@ -1,6 +1,6 @@
 # Tickets de Eidos
 
-Un archivo por ticket, con lo que lo bloquea. Estado: `hecho`, `listo`, `bloqueado` o `decisión`.
+Un archivo por ticket, con lo que lo bloquea. **Orden (Ricardo, 2026-12-11): primero el 03 (colaborar entre computadoras), luego el resto.** Estado: `hecho`, `listo`, `bloqueado` o `decisión`.
 
 | #   | Ticket                                                                                     | Estado              |
 | --- | ------------------------------------------------------------------------------------------ | ------------------- |
