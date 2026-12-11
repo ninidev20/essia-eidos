@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { createDocument } from '@essia/eidos-core';
 	import type { Editor } from '#lib/editor/editor.svelte.ts';
-	import { exportToDisk, openFromDisk, saveToDisk } from '#lib/editor/files.ts';
+	import { exportSvelteToDisk, exportToDisk, openFromDisk, saveToDisk } from '#lib/editor/files.ts';
 	import { VIEWPORTS } from '#lib/editor/labels.ts';
 	import type { CollabSession } from '#lib/collab/session.svelte.ts';
 
@@ -49,6 +49,13 @@
 		<button type="button" onclick={() => saveToDisk(editor.doc)}>Guardar</button>
 		<button type="button" class="primary" onclick={() => exportToDisk(editor.doc)}>
 			Exportar HTML
+		</button>
+		<button
+			type="button"
+			title="Proyecto de Svelte 5 con Vite, en un ZIP"
+			onclick={() => exportSvelteToDisk(editor.doc)}
+		>
+			Exportar Svelte
 		</button>
 	</div>
 

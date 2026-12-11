@@ -14,6 +14,8 @@ import {
 export interface ExportOptions {
 	/** Añade data-eidos-id a cada bloque (solo para la vista del editor). */
 	editorIds?: boolean;
+	/** Escapa también { y } para que el marcado sirva dentro de un componente Svelte. */
+	svelte?: boolean;
 }
 
 export function escapeHtml(value: string): string {
@@ -23,6 +25,11 @@ export function escapeHtml(value: string): string {
 		.replaceAll('>', '&gt;')
 		.replaceAll('"', '&quot;')
 		.replaceAll("'", '&#39;');
+}
+
+/** Como escapeHtml, y además { y }, que en Svelte abren una expresión. */
+export function escapeSvelte(value: string): string {
+	return escapeHtml(value).replaceAll('{', '&#123;').replaceAll('}', '&#125;');
 }
 
 /** Solo deja pasar enlaces http(s), mailto, tel, anclas y rutas relativas. */
@@ -57,8 +64,9 @@ function renderNode(
 ): string {
 	const pad = '  '.repeat(depth);
 	const cls = `class="${className(node)}"`;
-	const data = options.editorIds ? ` data-eidos-id="${escapeHtml(node.id)}"` : '';
-	const text = escapeHtml(node.props.text ?? '');
+	const esc = options.svelte ? escapeSvelte : escapeHtml;
+	const data = options.editorIds ? ` data-eidos-id="${esc(node.id)}"` : '';
+	const text = esc(node.props.text ?? '');
 	const children = () =>
 		node.children.map((id) => renderNode(doc, doc.nodes[id], options, depth + 1)).join('\n');
 	const wrap = (tag: string) => {
@@ -80,10 +88,17 @@ function renderNode(
 		}
 		case 'text':
 			return `${pad}<p ${cls}${data}>${text}</p>`;
-		case 'button':
-			return `${pad}<a ${cls}${data} href="${escapeHtml(safeUrl(node.props.href))}">${text}</a>`;
+		case 'button': {
+			const href = safeUrl(node.props.href);
+			// Un botón sin enlace todavía apunta a «#»; en Svelte eso es solo un aviso.
+			const ignore =
+				options.svelte && href === '#'
+					? `${pad}<!-- svelte-ignore a11y_invalid_attribute -->\n`
+					: '';
+			return `${ignore}${pad}<a ${cls}${data} href="${esc(href)}">${text}</a>`;
+		}
 		case 'image':
-			return `${pad}<img ${cls}${data} src="${escapeHtml(safeImageSrc(node.props.src))}" alt="${escapeHtml(node.props.alt ?? '')}">`;
+			return `${pad}<img ${cls}${data} src="${esc(safeImageSrc(node.props.src))}" alt="${esc(node.props.alt ?? '')}">`;
 	}
 }
 
@@ -112,20 +127,26 @@ function stylesFor(nodes: EidosNode[], breakpoint: Breakpoint, indent: string): 
 		.map((n) => rule(`.${className(n)}`, n.style[breakpoint] as StyleMap, indent));
 }
 
-export function exportCss(doc: EidosDocument): string {
+/** Reglas de cada bloque, móvil primero, con media queries para tablet y escritorio. */
+export function exportBlockCss(doc: EidosDocument): string[] {
 	const nodes = ordered(doc);
-	const blocks: string[] = [
-		'*, *::before, *::after {\n  box-sizing: border-box;\n}',
-		'body {\n  margin: 0;\n  font-family: system-ui, sans-serif;\n}',
-		'img {\n  display: block;\n}',
-		...stylesFor(nodes, 'base', '')
-	];
+	const blocks = stylesFor(nodes, 'base', '');
 	for (const bp of ['tablet', 'desktop'] as const) {
 		const rules = stylesFor(nodes, bp, '  ');
 		if (rules.length) {
 			blocks.push(`@media (min-width: ${BREAKPOINTS[bp]}px) {\n${rules.join('\n')}\n}`);
 		}
 	}
+	return blocks;
+}
+
+export function exportCss(doc: EidosDocument): string {
+	const blocks: string[] = [
+		'*, *::before, *::after {\n  box-sizing: border-box;\n}',
+		'body {\n  margin: 0;\n  font-family: system-ui, sans-serif;\n}',
+		'img {\n  display: block;\n}',
+		...exportBlockCss(doc)
+	];
 	return blocks.join('\n\n') + '\n';
 }
 
