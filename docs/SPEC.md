@@ -13,6 +13,13 @@ Eidos es un editor visual de páginas web que corre entero en el navegador. Una 
 | 2026-12-09 | Una sola app web de edición y prototipado visual de páginas, más un paquete npm que comparte el núcleo.                                                                                                                   |
 | 2026-12-09 | Repos `essia-*` en la cuenta personal `ninidev20`, sin organización.                                                                                                                                                      |
 | 2026-12-11 | Bun como gestor de paquetes (antes npm).                                                                                                                                                                                  |
+| 2026-12-11 | Señalización P2P: Worker propio en Cloudflare con un Durable Object por sala, sin almacenamiento ([ADR 0001](adr/0001-senalizacion-propia.md)).                                                                           |
+| 2026-12-11 | TURN: después, en el Oracle Cloud gratis de Ricardo, solo si alguien no logra conectar.                                                                                                                                   |
+| 2026-12-11 | Eidos solo crea páginas desde cero; no abre ni importa HTML ya hecho. Importar sería un proyecto aparte.                                                                                                                  |
+| 2026-12-11 | Prioridad: primero colaborar entre computadoras (Worker de señalización y probar el PR #2), antes que React o pulir el editor.                                                                                            |
+| 2026-12-11 | Nombre npm del núcleo: `essia-eidos-core`, sin scope (libre en npm al 2026-12-11).                                                                                                                                        |
+| 2026-12-11 | Dirección visual: el editor tiene un diseño propio, neutro y sobrio, con detalles de la marca ESSIA; no copia la paleta del sitio.                                                                                        |
+| 2026-12-11 | Lo que la persona arma se llama **proyecto**; «página» es solo el bloque de más afuera. Glosario en [`CONTEXT.md`](../CONTEXT.md).                                                                                        |
 | 2026-12-11 | Dominio de la app: `eidos.essia.ninidev20.dev` (Custom Domain del Worker `essia-eidos`).                                                                                                                                  |
 | 2026-12-08 | Despliegue con Cloudflare Workers Builds: fusionar a `main` publica.                                                                                                                                                      |
 | 2026-12-10 | Público: gente que **no sabe programar**. Exporta a HTML/CSS sin framework, y luego a React, Svelte u otros.                                                                                                              |
@@ -45,7 +52,7 @@ essia-eidos/
 - **Lienzo:** iframe con `sandbox="allow-scripts"` (sin mismo origen) y una política de contenido que bloquea la red. Muestra la misma exportación que se descarga, más un script que avisa qué bloque tocaste.
 - **Despliegue:** `@sveltejs/adapter-cloudflare` + `cloudflare.config.ts` (Worker `essia-eidos`), listo para conectar Workers Builds.
 
-## 5. Colaboración P2P por link (Propuesta)
+## 5. Colaboración P2P por link (Decidido: opción A)
 
 Objetivo: compartir un link, que la otra persona lo abra y editen juntos, sin cuentas y sin que un servidor guarde ni lea el documento.
 
@@ -69,12 +76,12 @@ Versiones, límites y costos de y-webrtc, Durable Objects y TURN están **por ve
 
 ## 6. Fuera de la v0
 
-Colaboración P2P (ticket 03), exportar a Svelte y React (tickets 05 y 06), arrastrar y soltar, plantillas, formularios con backend, CMS, hosting, IA.
+Abrir o importar HTML ya hecho (decisión de Ricardo, 2026-12-11), plantillas, formularios con backend, CMS, hosting, IA.
 
 ## 7. Preguntas abiertas para Ricardo
 
-1. **Señalización P2P:** ¿Worker propio mínimo (A) o cero servidores con relés públicos (B)?
-2. **Nombre del paquete npm:** `@essia/eidos-core` es provisional. El scope `@essia` no está verificado en npm.
-3. **Dirección visual del editor:** hoy usa la paleta Atelier Crepuscular del sitio de forma sencilla. ¿Se diseña aparte o se sigue al sitio?
-4. **Editar archivos existentes:** la investigación del 2026-12-10 dejó abierto si Eidos también abre HTML ya hecho o solo crea páginas desde cero. Esta v0 solo crea desde cero.
+1. ~~**Señalización P2P**~~: decidido el 2026-12-11, Worker propio (A). Ver [ADR 0001](adr/0001-senalizacion-propia.md).
+2. ~~**Nombre del paquete npm**~~: decidido el 2026-12-11, `essia-eidos-core`.
+3. ~~**Dirección visual del editor**~~: decidido el 2026-12-11, sigue el estilo del sitio (Atelier Crepuscular).
+4. ~~**Editar archivos existentes**~~: decidido el 2026-12-11, solo desde cero.
 5. ~~**Subdominio**~~: decidido el 2026-12-11, `eidos.essia.ninidev20.dev`. Falta conectar Workers Builds a este repo para publicarlo.

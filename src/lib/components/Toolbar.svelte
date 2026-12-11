@@ -19,7 +19,7 @@
 	}
 
 	function startNew() {
-		if (confirm('¿Empezar una página nueva? Lo que no hayas guardado en un archivo se pierde.')) {
+		if (confirm('¿Empezar un proyecto nuevo? Lo que no hayas guardado en un archivo se pierde.')) {
 			editor.load(createDocument('Mi página'));
 		}
 	}

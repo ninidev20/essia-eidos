@@ -1,16 +1,18 @@
 # Tickets de Eidos
 
-Un archivo por ticket, con lo que lo bloquea. Estado: `hecho`, `listo`, `bloqueado` o `decisión`.
+Un archivo por ticket, con lo que lo bloquea. **Orden (Ricardo, 2026-12-11): primero el 11 y el 03 (colaborar entre computadoras), luego el resto.** Estado: `hecho`, `listo`, `bloqueado` o `decisión`.
 
-| #   | Ticket                                                                                     | Estado                  |
-| --- | ------------------------------------------------------------------------------------------ | ----------------------- |
-| 01  | [Núcleo: modelo, operaciones, exportar HTML y archivos .eidos](01-nucleo.md)               | hecho (PR de la v0)     |
-| 02  | [Editor v0: bloques, capas, propiedades, 3 pantallas, guardar y exportar](02-editor-v0.md) | hecho (PR de la v0)     |
-| 03  | [Colaboración P2P por link](03-colaboracion-p2p.md)                                        | decisión (señalización) |
-| 04  | [QA en navegador real y accesibilidad](04-qa-navegador.md)                                 | listo                   |
-| 05  | [Exportar a Svelte](05-exportar-svelte.md)                                                 | hecho                   |
-| 06  | [Exportar a React](06-exportar-react.md)                                                   | listo                   |
-| 07  | [Lienzo sin parpadeo](07-lienzo-sin-parpadeo.md)                                           | listo                   |
-| 08  | [Arrastrar y soltar en capas](08-arrastrar-soltar.md)                                      | listo                   |
-| 09  | [Publicar el paquete npm](09-publicar-npm.md)                                              | decisión (nombre)       |
-| 10  | [Desplegar la app](10-desplegar.md)                                                        | conectado (Builds)      |
+| #   | Ticket                                                                                     | Estado              |
+| --- | ------------------------------------------------------------------------------------------ | ------------------- |
+| 01  | [Núcleo: modelo, operaciones, exportar HTML y archivos .eidos](01-nucleo.md)               | hecho (PR de la v0) |
+| 02  | [Editor v0: bloques, capas, propiedades, 3 pantallas, guardar y exportar](02-editor-v0.md) | hecho (PR de la v0) |
+| 03  | [Colaboración P2P por link](03-colaboracion-p2p.md)                                        | listo               |
+| 04  | [QA en navegador real y accesibilidad](04-qa-navegador.md)                                 | listo               |
+| 05  | [Exportar a Svelte](05-exportar-svelte.md)                                                 | hecho               |
+| 06  | [Exportar a React](06-exportar-react.md)                                                   | listo               |
+| 07  | [Lienzo sin parpadeo](07-lienzo-sin-parpadeo.md)                                           | listo               |
+| 08  | [Arrastrar y soltar en capas](08-arrastrar-soltar.md)                                      | listo               |
+| 09  | [Publicar el paquete npm](09-publicar-npm.md)                                              | listo               |
+| 10  | [Desplegar la app](10-desplegar.md)                                                        | conectado (Builds)  |
+| 11  | [Servidor de señalización](11-senalizacion.md)                                             | listo (primero)     |
+| 12  | [Diseño visual del editor](12-diseno-editor.md)                                            | listo               |
