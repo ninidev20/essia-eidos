@@ -74,6 +74,20 @@ Versiones, límites y costos de y-webrtc, Durable Objects y TURN están **por ve
 - Guardar en el PC sigue igual: se serializa el estado actual a `.eidos`.
 - Deshacer pasa a `Y.UndoManager` (solo deshace tus propios cambios).
 
+### Lo que se implementó (propuesta de Klarihel, 2026-12-11)
+
+Ricardo aún no eligió entre A y B. Mientras tanto se construyó una base que sirve para ambas y que no depende de nadie:
+
+- **Paquete `@essia/eidos-collab` (MPL-2.0).** Yjs 13 con un protocolo de sincronía propio y pequeño (vector de estado, lo que falta, cambios). No usa y-webrtc porque su dependencia simple-peer pide polyfills de Node en el navegador; el transporte WebRTC es propio, con `RTCPeerConnection` nativo y mensajes partidos en trozos de 16 KiB.
+- **Link.** `#sala=<secreto>`: 16 bytes aleatorios en base64url. De ese secreto salen el nombre público de la sala (SHA-256) y una clave AES-GCM (HKDF). El fragmento nunca viaja al servidor.
+- **Señalización cifrada.** Las ofertas, respuestas y candidatos WebRTC van cifrados con la clave de la sala, así que el servidor de señalización solo ve el nombre público de la sala y bytes cifrados. La URL se configura con `VITE_EIDOS_SIGNALING_URL` (`wss://…`); sin ella, solo se conectan pestañas del mismo navegador (`BroadcastChannel`).
+- **Lo que llega de otros se limpia.** `readDocument` revisa ids, tipos, props, estilos, tamaños y ciclos antes de pintar nada.
+- **Ids sin choques.** Cada persona crea bloques con su propio prefijo (`n<prefijo><número>`), así dos personas nunca crean el mismo id a la vez.
+- **Deshacer.** `Y.UndoManager` con origen local: solo deshace lo tuyo.
+- **Quien entra por link** ve la página compartida, no pisa su copia guardada en el navegador y al salir vuelve a su página. Guardar `.eidos` funciona para todos.
+
+Falta: el servidor de señalización (Worker + Durable Object, decisión A) o los relés públicos (B), TURN, awareness (quién tiene qué bloque elegido) y probarlo entre dos computadoras reales.
+
 ## 6. Fuera de la v0
 
 Abrir o importar HTML ya hecho (decisión de Ricardo, 2026-12-11), plantillas, formularios con backend, CMS, hosting, IA.

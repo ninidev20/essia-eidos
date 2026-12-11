@@ -1,0 +1,26 @@
+{
+	"name": "@essia/eidos-collab",
+	"version": "0.0.1",
+	"private": true,
+	"description": "Colaboración en vivo de ESSIA Eidos: documento compartido con Yjs y conexión directa entre navegadores (WebRTC), sin cuentas.",
+	"license": "MPL-2.0",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./src/index.ts",
+			"default": "./src/index.ts"
+		}
+	},
+	"files": [
+		"src",
+		"LICENSE",
+		"README.md"
+	],
+	"scripts": {
+		"test": "node --test tests/*.test.ts"
+	},
+	"dependencies": {
+		"@essia/eidos-core": "0.0.1",
+		"yjs": "^13.6.33"
+	}
+}

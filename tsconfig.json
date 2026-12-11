@@ -10,6 +10,8 @@
 		"tests",
 		"packages/eidos-core/src",
 		"packages/eidos-core/tests",
+		"packages/eidos-collab/src",
+		"packages/eidos-collab/tests",
 		"vite.config.ts",
 		"cloudflare.config.ts",
 		"prettier.config.js",
