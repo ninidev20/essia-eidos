@@ -18,6 +18,7 @@ Eidos es un editor visual de páginas web que corre entero en el navegador. Una 
 | 2026-12-11 | Eidos solo crea páginas desde cero; no abre ni importa HTML ya hecho. Importar sería un proyecto aparte.                                                                                                                  |
 | 2026-12-11 | Prioridad: primero colaborar entre computadoras (Worker de señalización y probar el PR #2), antes que React o pulir el editor.                                                                                            |
 | 2026-12-11 | Nombre npm del núcleo: `essia-eidos-core`, sin scope (libre en npm al 2026-12-11).                                                                                                                                        |
+| 2026-12-11 | Dirección visual: el editor tiene un diseño propio, neutro y sobrio, con detalles de la marca ESSIA; no copia la paleta del sitio.                                                                                        |
 | 2026-12-11 | Dominio de la app: `eidos.essia.ninidev20.dev` (Custom Domain del Worker `essia-eidos`).                                                                                                                                  |
 | 2026-12-08 | Despliegue con Cloudflare Workers Builds: fusionar a `main` publica.                                                                                                                                                      |
 | 2026-12-10 | Público: gente que **no sabe programar**. Exporta a HTML/CSS sin framework, y luego a React, Svelte u otros.                                                                                                              |
@@ -80,6 +81,6 @@ Abrir o importar HTML ya hecho (decisión de Ricardo, 2026-12-11), plantillas, f
 
 1. ~~**Señalización P2P**~~: decidido el 2026-12-11, Worker propio (A). Ver [ADR 0001](adr/0001-senalizacion-propia.md).
 2. ~~**Nombre del paquete npm**~~: decidido el 2026-12-11, `essia-eidos-core`.
-3. **Dirección visual del editor:** hoy usa la paleta Atelier Crepuscular del sitio de forma sencilla. ¿Se diseña aparte o se sigue al sitio?
+3. ~~**Dirección visual del editor**~~: decidido el 2026-12-11, diseño propio neutro con detalles de marca.
 4. ~~**Editar archivos existentes**~~: decidido el 2026-12-11, solo desde cero.
 5. ~~**Subdominio**~~: decidido el 2026-12-11, `eidos.essia.ninidev20.dev`. Falta conectar Workers Builds a este repo para publicarlo.
