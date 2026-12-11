@@ -1,7 +1,9 @@
 import {
 	createZip,
 	exportStandaloneHtml,
+	exportReactProject,
 	exportSvelteProject,
+	type ExportedFile,
 	packageName,
 	FILE_EXTENSION,
 	MIME_TYPE,
@@ -88,16 +90,22 @@ export function exportToDisk(doc: EidosDocument) {
 	download(`${fileSlug(doc.title)}.html`, blob);
 }
 
-/** Descarga la página como proyecto de Svelte 5 con Vite, en un ZIP. */
-export function exportSvelteToDisk(doc: EidosDocument) {
+function downloadProject(doc: EidosDocument, kind: string, files: ExportedFile[]) {
 	const folder = packageName(doc.title);
 	const zip = createZip(
-		exportSvelteProject(doc).map((file) => ({
-			path: `${folder}/${file.path}`,
-			content: file.content
-		}))
+		files.map((file) => ({ path: `${folder}/${file.path}`, content: file.content }))
 	);
-	download(`${folder}-svelte.zip`, new Blob([zip], { type: 'application/zip' }));
+	download(`${folder}-${kind}.zip`, new Blob([zip], { type: 'application/zip' }));
+}
+
+/** Descarga la página como proyecto de Svelte 5 con Vite, en un ZIP. */
+export function exportSvelteToDisk(doc: EidosDocument) {
+	downloadProject(doc, 'svelte', exportSvelteProject(doc));
+}
+
+/** Descarga la página como proyecto de React con Vite, en un ZIP. */
+export function exportReactToDisk(doc: EidosDocument) {
+	downloadProject(doc, 'react', exportReactProject(doc));
 }
 
 /**

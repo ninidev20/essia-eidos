@@ -1,7 +1,7 @@
 {
 	"name": "essia-eidos-core",
 	"version": "0.1.0",
-	"description": "Núcleo de ESSIA Eidos: modelo de página neutral, operaciones puras y exportación determinista a HTML/CSS y Svelte.",
+	"description": "Núcleo de ESSIA Eidos: modelo de página neutral, operaciones puras y exportación determinista a HTML/CSS, Svelte y React.",
 	"license": "MPL-2.0",
 	"type": "module",
 	"keywords": [

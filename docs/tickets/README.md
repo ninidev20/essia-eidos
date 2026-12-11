@@ -9,7 +9,7 @@ Un archivo por ticket, con lo que lo bloquea. **Orden (Ricardo, 2026-12-11): pri
 | 03  | [Colaboración P2P por link](03-colaboracion-p2p.md)                                        | hecho               |
 | 04  | [QA en navegador real y accesibilidad](04-qa-navegador.md)                                 | listo               |
 | 05  | [Exportar a Svelte](05-exportar-svelte.md)                                                 | hecho               |
-| 06  | [Exportar a React](06-exportar-react.md)                                                   | listo               |
+| 06  | [Exportar a React](06-exportar-react.md)                                                   | hecho               |
 | 07  | [Lienzo sin parpadeo](07-lienzo-sin-parpadeo.md)                                           | listo               |
 | 08  | [Arrastrar y soltar en capas](08-arrastrar-soltar.md)                                      | listo               |
 | 09  | [Publicar el paquete npm](09-publicar-npm.md)                                              | falta publicar      |
