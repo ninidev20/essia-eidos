@@ -1,6 +1,6 @@
 # 03 · Colaboración P2P por link
 
-**Estado:** hecho · PR #2 en vivo desde el 2026-12-11. Ricardo lo probó entre su PC y su celular y los cambios se sincronizan. Señalización: Worker propio ([ADR 0001](../adr/0001-senalizacion-propia.md)).
+**Estado:** hecho · PR #2 en vivo desde el 2026-12-11. Ricardo lo probó entre su PC y su celular con datos móviles (redes distintas) y los cambios se sincronizan. Señalización: Worker propio ([ADR 0001](../adr/0001-senalizacion-propia.md)).
 
 ## Qué hacer
 

@@ -1,6 +1,6 @@
 # 11 · Servidor de señalización
 
-**Estado:** hecho · en vivo en `senal.essia.ninidev20.dev` desde el 2026-12-11. Ricardo probó una sala entre su PC y su celular y los cambios se sincronizan (2026-12-11). Ver [ADR 0001](../adr/0001-senalizacion-propia.md).
+**Estado:** hecho · en vivo en `senal.essia.ninidev20.dev` desde el 2026-12-11. Ricardo probó una sala entre su PC y su celular con datos móviles (redes distintas) y los cambios se sincronizan (2026-12-11). Ver [ADR 0001](../adr/0001-senalizacion-propia.md).
 
 ## Qué hacer
 
