@@ -1,6 +1,6 @@
 # 03 · Colaboración P2P por link
 
-**Estado:** decisión de Ricardo (opción de señalización, ver SPEC §5)
+**Estado:** listo · señalización decidida el 2026-12-11: Worker propio con Durable Object por sala ([ADR 0001](../adr/0001-senalizacion-propia.md)). Base en el PR #2.
 
 ## Qué hacer
 
