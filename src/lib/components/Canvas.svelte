@@ -1,17 +1,29 @@
 <script lang="ts">
 	import type { Editor } from '#lib/editor/editor.svelte.ts';
 	import { VIEWPORTS } from '#lib/editor/labels.ts';
-	import { buildPreview } from '#lib/editor/preview.ts';
+	import { PREVIEW_SHELL, previewUpdate } from '#lib/editor/preview.ts';
 
 	let { editor }: { editor: Editor } = $props();
 	let frame: HTMLIFrameElement | undefined = $state();
 
 	const width = $derived(VIEWPORTS.find((v) => v.breakpoint === editor.breakpoint)?.width ?? 360);
-	const srcdoc = $derived(buildPreview(editor.doc, editor.selected));
+	// El lienzo se carga una vez; cada cambio viaja por postMessage, así no
+	// parpadea ni pierde el scroll.
+	let ready = $state(false);
+	const update = $derived(previewUpdate(editor.doc, editor.selected));
+
+	$effect(() => {
+		if (ready) frame?.contentWindow?.postMessage(update, '*');
+	});
 
 	function onMessage(event: MessageEvent) {
 		if (!frame || event.source !== frame.contentWindow) return;
 		const data = event.data as { type?: string; id?: unknown } | null;
+		if (data?.type === 'eidos-ready') {
+			ready = true;
+			frame.contentWindow?.postMessage($state.snapshot(update), '*');
+			return;
+		}
 		if (data?.type !== 'eidos-select') return;
 		editor.selected = typeof data.id === 'string' && editor.doc.nodes[data.id] ? data.id : null;
 	}
@@ -25,7 +37,7 @@
 		bind:this={frame}
 		title="Vista de tu página"
 		sandbox="allow-scripts"
-		{srcdoc}
+		srcdoc={PREVIEW_SHELL}
 		style:width="{width}px"
 	></iframe>
 </div>

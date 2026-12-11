@@ -1,31 +1,74 @@
-import { exportStandaloneHtml, type EidosDocument } from 'essia-eidos-core';
+import { exportHtml, type EidosDocument } from 'essia-eidos-core';
 
 const CSP =
 	"default-src 'none'; img-src data: https:; style-src 'unsafe-inline'; script-src 'unsafe-inline'";
 
-/** Script que corre dentro del lienzo: avisa al editor qué bloque se tocó. */
-const SELECT_SCRIPT = `document.addEventListener('click', (event) => {
-	const target = event.target instanceof Element ? event.target.closest('[data-eidos-id]') : null;
-	event.preventDefault();
-	parent.postMessage({ type: 'eidos-select', id: target ? target.getAttribute('data-eidos-id') : null }, '*');
-});`;
+/**
+ * Script que corre dentro del lienzo. Solo escucha a la ventana del editor:
+ * cambia el marcado y los estilos sin recargar (así no se pierde el scroll) y
+ * avisa qué bloque se tocó.
+ */
+const FRAME_SCRIPT = `(() => {
+	const page = document.getElementById('eidos-page');
+	const selection = document.getElementById('eidos-selection');
+	const content = document.getElementById('eidos-content');
+	let last = null;
+	addEventListener('message', (event) => {
+		if (event.source !== parent) return;
+		const data = event.data;
+		if (!data || data.type !== 'eidos-render') return;
+		if (typeof data.html === 'string' && data.html !== last) {
+			content.innerHTML = data.html;
+			last = data.html;
+		}
+		if (typeof data.css === 'string') page.textContent = data.css;
+		if (typeof data.highlight === 'string') selection.textContent = data.highlight;
+	});
+	document.addEventListener('click', (event) => {
+		const target = event.target instanceof Element ? event.target.closest('[data-eidos-id]') : null;
+		event.preventDefault();
+		parent.postMessage({ type: 'eidos-select', id: target ? target.getAttribute('data-eidos-id') : null }, '*');
+	});
+	parent.postMessage({ type: 'eidos-ready' }, '*');
+})();`;
 
 /**
- * HTML del lienzo: la misma exportación que se descarga, más los ids de
- * los bloques, el resaltado del elegido y el script de selección.
- * Corre en un iframe con sandbox="allow-scripts" (sin mismo origen).
+ * Documento fijo del lienzo. Se carga una sola vez; después cada cambio llega
+ * por `postMessage` con `previewUpdate`. Corre en un iframe con
+ * sandbox="allow-scripts" (sin mismo origen) y sin red.
  */
-export function buildPreview(doc: EidosDocument, selected: string | null): string {
-	const html = exportStandaloneHtml(doc, { editorIds: true });
+export const PREVIEW_SHELL = [
+	'<!doctype html>',
+	'<html lang="es">',
+	'  <head>',
+	'    <meta charset="utf-8">',
+	`    <meta http-equiv="Content-Security-Policy" content="${CSP}">`,
+	'    <meta name="viewport" content="width=device-width, initial-scale=1">',
+	'    <style>[data-eidos-id] { cursor: pointer; } main.e-root { min-height: 100vh; }</style>',
+	'    <style id="eidos-page"></style>',
+	'    <style id="eidos-selection"></style>',
+	'  </head>',
+	'  <body>',
+	'    <div id="eidos-content" style="display: contents"></div>',
+	`    <script>${FRAME_SCRIPT}</script>`,
+	'  </body>',
+	'</html>',
+	''
+].join('\n');
+
+export interface PreviewUpdate {
+	type: 'eidos-render';
+	html: string;
+	css: string;
+	highlight: string;
+}
+
+/** Marcado con los ids de los bloques, CSS de la página y resaltado del elegido. */
+export function previewUpdate(doc: EidosDocument, selected: string | null): PreviewUpdate {
+	const { html, css } = exportHtml(doc, { editorIds: true });
 	const safeSelected = selected && /^[a-z0-9]+$/i.test(selected) ? selected : null;
 	const highlight = safeSelected
 		? `[data-eidos-id="${safeSelected}"] { outline: 2px solid #9d6bff; outline-offset: 2px; }`
 		: '';
-	const head = [
-		`<meta http-equiv="Content-Security-Policy" content="${CSP}">`,
-		`<style>[data-eidos-id] { cursor: pointer; } main.e-root { min-height: 100vh; } ${highlight}</style>`
-	].join('\n    ');
-	return html
-		.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n    ${head}`)
-		.replace('</body>', `  <script>${SELECT_SCRIPT}</script>\n  </body>`);
+	return { type: 'eidos-render', html, css, highlight };
 }
