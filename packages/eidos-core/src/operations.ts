@@ -1,0 +1,171 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+import { defaultProps, defaultStyle } from './defaults.ts';
+import {
+	canHaveChildren,
+	CURRENT_VERSION,
+	isSafeStyleValue,
+	isStyleProperty,
+	type Breakpoint,
+	type EidosDocument,
+	type EidosNode,
+	type NodeProps,
+	type NodeType,
+	type StyleProperty
+} from './model.ts';
+
+export const ROOT_ID = 'root';
+
+export function createDocument(title: string): EidosDocument {
+	return {
+		format: 'essia-eidos',
+		version: CURRENT_VERSION,
+		title,
+		root: ROOT_ID,
+		nextId: 1,
+		nodes: {
+			[ROOT_ID]: { id: ROOT_ID, type: 'page', props: {}, style: {}, children: [] }
+		}
+	};
+}
+
+function getNode(doc: EidosDocument, id: string): EidosNode {
+	const node = doc.nodes[id];
+	if (!node) throw new Error(`No existe el bloque «${id}».`);
+	return node;
+}
+
+export function findParent(doc: EidosDocument, id: string): string | undefined {
+	for (const node of Object.values(doc.nodes)) {
+		if (node.children.includes(id)) return node.id;
+	}
+	return undefined;
+}
+
+function isDescendant(doc: EidosDocument, ancestor: string, id: string): boolean {
+	const stack = [...getNode(doc, ancestor).children];
+	while (stack.length) {
+		const current = stack.pop() as string;
+		if (current === id) return true;
+		stack.push(...getNode(doc, current).children);
+	}
+	return false;
+}
+
+function insertAt(list: string[], id: string, index?: number): string[] {
+	const next = [...list];
+	const at = index === undefined ? next.length : Math.max(0, Math.min(index, next.length));
+	next.splice(at, 0, id);
+	return next;
+}
+
+export function addNode(
+	doc: EidosDocument,
+	parentId: string,
+	type: NodeType,
+	index?: number
+): { doc: EidosDocument; id: string } {
+	const parent = getNode(doc, parentId);
+	if (!canHaveChildren(parent.type)) {
+		throw new Error(`El bloque «${parent.type}» no puede contener otros bloques.`);
+	}
+	if (type === 'page') throw new Error('Solo puede haber una página raíz.');
+	const id = `n${doc.nextId}`;
+	const style = defaultStyle(type);
+	const node: EidosNode = {
+		id,
+		type,
+		props: defaultProps(type),
+		style: Object.keys(style).length ? { base: style } : {},
+		children: []
+	};
+	return {
+		id,
+		doc: {
+			...doc,
+			nextId: doc.nextId + 1,
+			nodes: {
+				...doc.nodes,
+				[id]: node,
+				[parentId]: { ...parent, children: insertAt(parent.children, id, index) }
+			}
+		}
+	};
+}
+
+export function updateProps(
+	doc: EidosDocument,
+	id: string,
+	props: Partial<NodeProps>
+): EidosDocument {
+	const node = getNode(doc, id);
+	return { ...doc, nodes: { ...doc.nodes, [id]: { ...node, props: { ...node.props, ...props } } } };
+}
+
+export function setStyle(
+	doc: EidosDocument,
+	id: string,
+	breakpoint: Breakpoint,
+	property: StyleProperty,
+	value: string
+): EidosDocument {
+	if (!isStyleProperty(property))
+		throw new Error(`Propiedad CSS no permitida: ${String(property)}.`);
+	const trimmed = value.trim();
+	if (trimmed && !isSafeStyleValue(trimmed)) {
+		throw new Error(`Valor CSS no válido para ${property}: «${value}».`);
+	}
+	const node = getNode(doc, id);
+	const current = { ...(node.style[breakpoint] ?? {}) };
+	if (trimmed) current[property] = trimmed;
+	else delete current[property];
+	const style = { ...node.style };
+	if (Object.keys(current).length) style[breakpoint] = current;
+	else delete style[breakpoint];
+	return { ...doc, nodes: { ...doc.nodes, [id]: { ...node, style } } };
+}
+
+export function removeNode(doc: EidosDocument, id: string): EidosDocument {
+	if (id === doc.root) throw new Error('No se puede borrar la página raíz.');
+	getNode(doc, id);
+	const nodes = { ...doc.nodes };
+	const stack = [id];
+	while (stack.length) {
+		const current = stack.pop() as string;
+		stack.push(...nodes[current].children);
+		delete nodes[current];
+	}
+	const parentId = findParent(doc, id);
+	if (parentId) {
+		const parent = nodes[parentId];
+		nodes[parentId] = { ...parent, children: parent.children.filter((c) => c !== id) };
+	}
+	return { ...doc, nodes };
+}
+
+export function moveNode(
+	doc: EidosDocument,
+	id: string,
+	newParentId: string,
+	index?: number
+): EidosDocument {
+	if (id === doc.root) throw new Error('No se puede mover la página raíz.');
+	const target = getNode(doc, newParentId);
+	if (!canHaveChildren(target.type)) {
+		throw new Error(`El bloque «${target.type}» no puede contener otros bloques.`);
+	}
+	if (id === newParentId || isDescendant(doc, id, newParentId)) {
+		throw new Error('No se puede mover un bloque dentro de sí mismo.');
+	}
+	const oldParentId = findParent(doc, id);
+	const nodes = { ...doc.nodes };
+	if (oldParentId) {
+		const oldParent = nodes[oldParentId];
+		nodes[oldParentId] = { ...oldParent, children: oldParent.children.filter((c) => c !== id) };
+	}
+	const newParent = nodes[newParentId];
+	nodes[newParentId] = { ...newParent, children: insertAt(newParent.children, id, index) };
+	return { ...doc, nodes };
+}

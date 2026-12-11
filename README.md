@@ -1,56 +1,35 @@
-# sv
+# ESSIA Eidos
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Diseña tu página web de forma visual, en tu navegador, y llévate el código.
 
-## Creating a project
+Eidos es la primera herramienta de [ESSIA](https://github.com/ninidev20/essia-site), una familia de herramientas creativas open source de NiniDev20.
 
-If you're seeing this, you've probably already done this step. Congrats!
+- **Sin cuenta:** abres y trabajas.
+- **Tu archivo es tuyo:** guardas el proyecto como archivo `.eidos` en tu equipo.
+- **Nada se sube:** las imágenes se procesan en tu navegador.
+- **Código limpio:** exporta un `index.html` con su CSS, móvil primero.
 
-```sh
-# create a new project
-npx sv create my-app
-```
+> Estado: **v0 en desarrollo**. Todavía no hay colaboración por link ni exportación a Svelte o React. Ver [docs/SPEC.md](docs/SPEC.md) y [docs/tickets](docs/tickets/README.md).
 
-To recreate this project with the same configuration:
+## Desarrollo
 
-```sh
-# recreate this project
-bun x sv@1.9.0 create --template minimal --types ts --add prettier eslint --install bun .
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
+```bash
+npm ci
+npm run dev      # editor en http://localhost:5173
+npm run check    # tipos
+npm run lint     # Prettier + ESLint
+npm test         # núcleo + editor
 npm run build
 ```
 
-You can preview the production build with `npm run preview`.
+## Estructura
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+- `packages/eidos-core/`: el núcleo (`@essia/eidos-core`), sin dependencias. Modelo de documento, operaciones, exportación y validación de archivos.
+- `src/`: la app SvelteKit del editor.
+
+## Licencias
+
+- La app (todo fuera de `packages/`) está bajo la [GNU AGPL-3.0 o posterior](LICENSE). Si la ofreces modificada como servicio en red, tienes que ofrecer su código fuente.
+- El núcleo `packages/eidos-core` está bajo la [Mozilla Public License 2.0](packages/eidos-core/LICENSE), para que puedas usarlo en tus proyectos.
+
+El nombre ESSIA, Eidos y sus emblemas son marcas de Ricardo A. Sanjur G. y no están incluidos en esas licencias.

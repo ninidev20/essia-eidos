@@ -1,0 +1,122 @@
+import {
+	exportStandaloneHtml,
+	FILE_EXTENSION,
+	MIME_TYPE,
+	parseDocument,
+	serializeDocument,
+	type EidosDocument
+} from '@essia/eidos-core';
+
+/** Nombre de archivo seguro a partir del título. */
+export function fileSlug(title: string): string {
+	const slug = title
+		.normalize('NFD')
+		.replace(/[̀-ͯ]/g, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '');
+	return slug || 'pagina';
+}
+
+function download(name: string, content: Blob) {
+	const url = URL.createObjectURL(content);
+	const a = document.createElement('a');
+	a.href = url;
+	a.download = name;
+	a.click();
+	setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+interface SavePickerWindow {
+	showSaveFilePicker?: (options: {
+		suggestedName: string;
+		types: { description: string; accept: Record<string, string[]> }[];
+	}) => Promise<{
+		createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }>;
+	}>;
+}
+
+/** Guarda el proyecto en tu equipo como archivo .eidos. */
+export async function saveToDisk(doc: EidosDocument): Promise<void> {
+	const blob = new Blob([serializeDocument(doc)], { type: MIME_TYPE });
+	const name = fileSlug(doc.title) + FILE_EXTENSION;
+	const picker = (window as SavePickerWindow).showSaveFilePicker;
+	if (picker) {
+		try {
+			const handle = await picker({
+				suggestedName: name,
+				types: [{ description: 'Proyecto de Eidos', accept: { [MIME_TYPE]: [FILE_EXTENSION] } }]
+			});
+			const writable = await handle.createWritable();
+			await writable.write(blob);
+			await writable.close();
+			return;
+		} catch (error) {
+			if (error instanceof DOMException && error.name === 'AbortError') return;
+		}
+	}
+	download(name, blob);
+}
+
+/** Abre un archivo .eidos elegido por la persona. */
+export function openFromDisk(): Promise<EidosDocument | null> {
+	return new Promise((resolve, reject) => {
+		const input = document.createElement('input');
+		input.type = 'file';
+		input.accept = `${FILE_EXTENSION},application/json,${MIME_TYPE}`;
+		input.addEventListener('change', () => {
+			const file = input.files?.[0];
+			if (!file) return resolve(null);
+			file
+				.text()
+				.then((text) => resolve(parseDocument(text)))
+				.catch((error: unknown) =>
+					reject(error instanceof Error ? error : new Error(String(error)))
+				);
+		});
+		input.addEventListener('cancel', () => resolve(null));
+		input.click();
+	});
+}
+
+/** Descarga la página como un solo index.html listo para publicar. */
+export function exportToDisk(doc: EidosDocument) {
+	const blob = new Blob([exportStandaloneHtml(doc)], { type: 'text/html' });
+	download(`${fileSlug(doc.title)}.html`, blob);
+}
+
+/**
+ * Convierte una imagen de tu equipo en WebP más liviana, sin subirla a ningún
+ * servidor. Lado mayor de 1600 px como máximo.
+ */
+export async function imageToDataUrl(file: File, maxSide = 1600): Promise<string> {
+	const bitmap = await createImageBitmap(file);
+	const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+	const canvas = document.createElement('canvas');
+	canvas.width = Math.round(bitmap.width * scale);
+	canvas.height = Math.round(bitmap.height * scale);
+	const context = canvas.getContext('2d');
+	if (!context) throw new Error('Tu navegador no deja procesar imágenes.');
+	context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+	bitmap.close();
+	return canvas.toDataURL('image/webp', 0.85);
+}
+
+const AUTOSAVE_KEY = 'essia-eidos:autosave';
+
+export function loadAutosave(): EidosDocument | null {
+	try {
+		const text = localStorage.getItem(AUTOSAVE_KEY);
+		return text ? parseDocument(text) : null;
+	} catch {
+		return null;
+	}
+}
+
+export function writeAutosave(doc: EidosDocument) {
+	try {
+		localStorage.setItem(AUTOSAVE_KEY, serializeDocument(doc));
+	} catch {
+		// Sin espacio o en modo privado: el archivo .eidos sigue siendo la copia buena.
+	}
+}
