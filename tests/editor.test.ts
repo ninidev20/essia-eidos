@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { addNode, createDocument } from 'essia-eidos-core';
-import { buildPreview } from '../src/lib/editor/preview.ts';
+import { PREVIEW_SHELL, previewUpdate } from '../src/lib/editor/preview.ts';
 import { flattenTree, nodeLabel, VIEWPORTS } from '../src/lib/editor/labels.ts';
 import { insertionPoint } from '../src/lib/editor/insertion.ts';
 
@@ -18,21 +18,29 @@ function sample() {
 void describe('vista previa del lienzo', async () => {
 	await it('marca cada bloque, resalta el elegido y trae el script de selección', () => {
 		const { doc, heading } = sample();
-		const html = buildPreview(doc, heading);
-		assert.match(html, /data-eidos-id="n2"/);
-		assert.match(html, /\[data-eidos-id="n2"\]/);
-		assert.match(html, /postMessage/);
+		const update = previewUpdate(doc, heading);
+		assert.match(update.html, /data-eidos-id="n2"/);
+		assert.match(update.highlight, /\[data-eidos-id="n2"\]/);
+		assert.match(PREVIEW_SHELL, /postMessage/);
 	});
 
 	await it('bloquea la red dentro del lienzo con una política de contenido', () => {
-		const html = buildPreview(sample().doc, null);
-		assert.match(html, /Content-Security-Policy/);
-		assert.match(html, /default-src 'none'/);
+		assert.match(PREVIEW_SHELL, /Content-Security-Policy/);
+		assert.match(PREVIEW_SHELL, /default-src 'none'/);
+	});
+
+	await it('el lienzo solo acepta cambios de la ventana del editor', () => {
+		assert.match(PREVIEW_SHELL, /event\.source !== parent/);
+	});
+
+	await it('un cambio de selección no cambia el marcado (no recarga)', () => {
+		const { doc, heading, text } = sample();
+		assert.equal(previewUpdate(doc, heading).html, previewUpdate(doc, text).html);
 	});
 
 	await it('ignora un id elegido que no tenga forma de id', () => {
-		const html = buildPreview(sample().doc, '"]{}*{display:none}');
-		assert.doesNotMatch(html, /display:none/);
+		const update = previewUpdate(sample().doc, '"]{}*{display:none}');
+		assert.equal(update.highlight, '');
 	});
 });
 

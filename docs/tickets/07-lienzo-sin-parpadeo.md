@@ -1,5 +1,11 @@
 # 07 · Lienzo sin parpadeo
 
-**Estado:** listo
+**Estado:** hecho (PR de lienzo sin parpadeo)
 
-Hoy cada cambio recarga el iframe entero (pierde el scroll). Mandar el HTML/CSS nuevo por `postMessage` y aplicarlo dentro del iframe sin recargar, o parchear solo el bloque cambiado.
+Antes cada cambio recargaba el iframe entero (parpadeaba y perdía el scroll).
+
+## Cómo quedó
+
+- El lienzo carga una sola vez un documento fijo (`PREVIEW_SHELL`) con la misma política de contenido que antes: sin red y en un iframe con `sandbox="allow-scripts"`.
+- Cada cambio viaja por `postMessage` (`previewUpdate`): el marcado, el CSS y el resaltado del bloque elegido. Dentro, el script cambia solo lo que cambió; elegir otro bloque ya no toca el marcado.
+- El script del lienzo solo acepta mensajes de la ventana del editor (`event.source === parent`).
