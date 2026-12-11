@@ -68,7 +68,7 @@ export function previewUpdate(doc: EidosDocument, selected: string | null): Prev
 	const { html, css } = exportHtml(doc, { editorIds: true });
 	const safeSelected = selected && /^[a-z0-9]+$/i.test(selected) ? selected : null;
 	const highlight = safeSelected
-		? `[data-eidos-id="${safeSelected}"] { outline: 2px solid #9d6bff; outline-offset: 2px; }`
+		? `[data-eidos-id="${safeSelected}"] { outline: 2px solid #9b6bff; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(243, 196, 118, 0.55); }`
 		: '';
 	return { type: 'eidos-render', html, css, highlight };
 }
