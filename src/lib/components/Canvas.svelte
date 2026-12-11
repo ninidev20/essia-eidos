@@ -16,6 +16,13 @@
 		if (ready) frame?.contentWindow?.postMessage(update, '*');
 	});
 
+	// La página llega renderizada desde el servidor: el lienzo puede cargar y
+	// avisar «listo» antes de que la app escuche. Por eso, al montar, la app le
+	// pregunta y el lienzo vuelve a avisar.
+	$effect(() => {
+		frame?.contentWindow?.postMessage({ type: 'eidos-ping' }, '*');
+	});
+
 	function onMessage(event: MessageEvent) {
 		if (!frame || event.source !== frame.contentWindow) return;
 		const data = event.data as { type?: string; id?: unknown } | null;
@@ -38,6 +45,7 @@
 		title="Vista de tu página"
 		sandbox="allow-scripts"
 		srcdoc={PREVIEW_SHELL}
+		onload={() => frame?.contentWindow?.postMessage({ type: 'eidos-ping' }, '*')}
 		style:width="{width}px"
 	></iframe>
 </div>
