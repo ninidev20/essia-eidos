@@ -14,12 +14,12 @@ Eidos es la primera herramienta de [ESSIA](https://github.com/ninidev20/essia-si
 ## Desarrollo
 
 ```bash
-npm ci
-npm run dev      # editor en http://localhost:5173
-npm run check    # tipos
-npm run lint     # Prettier + ESLint
-npm test         # núcleo + colaboración + editor
-npm run build
+bun install
+bun run dev      # editor en http://localhost:5173
+bun run check    # tipos
+bun run lint     # Prettier + ESLint
+bun run test     # núcleo + colaboración + editor
+bun run build
 ```
 
 ## Estructura
