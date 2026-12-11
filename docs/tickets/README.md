@@ -12,7 +12,7 @@ Un archivo por ticket, con lo que lo bloquea. **Orden (Ricardo, 2026-12-11): pri
 | 06  | [Exportar a React](06-exportar-react.md)                                                   | listo               |
 | 07  | [Lienzo sin parpadeo](07-lienzo-sin-parpadeo.md)                                           | listo               |
 | 08  | [Arrastrar y soltar en capas](08-arrastrar-soltar.md)                                      | listo               |
-| 09  | [Publicar el paquete npm](09-publicar-npm.md)                                              | listo               |
+| 09  | [Publicar el paquete npm](09-publicar-npm.md)                                              | falta publicar      |
 | 10  | [Desplegar la app](10-desplegar.md)                                                        | conectado (Builds)  |
 | 11  | [Servidor de señalización](11-senalizacion.md)                                             | hecho               |
 | 12  | [Diseño visual del editor](12-diseno-editor.md)                                            | listo               |

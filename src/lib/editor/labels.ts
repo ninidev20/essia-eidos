@@ -4,7 +4,7 @@ import type {
 	EidosNode,
 	NodeType,
 	StyleProperty
-} from '@essia/eidos-core';
+} from 'essia-eidos-core';
 
 export const TYPE_LABELS: Record<NodeType, string> = {
 	page: 'Página',

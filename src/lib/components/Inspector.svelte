@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { STYLE_PROPERTIES, type StyleProperty } from '@essia/eidos-core';
+	import { STYLE_PROPERTIES, type StyleProperty } from 'essia-eidos-core';
 	import type { Editor } from '#lib/editor/editor.svelte.ts';
 	import { imageToDataUrl } from '#lib/editor/files.ts';
 	import {

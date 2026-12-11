@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import * as Y from 'yjs';
-import { addNode, createDocument, updateProps } from '@essia/eidos-core';
+import { addNode, createDocument, updateProps } from 'essia-eidos-core';
 import {
 	applyDocument,
 	CHUNK_BYTES,

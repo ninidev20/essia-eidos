@@ -31,7 +31,7 @@ import {
 	type EidosNode,
 	type NodeProps,
 	type StyleMap
-} from '@essia/eidos-core';
+} from 'essia-eidos-core';
 
 /** Origen de los cambios hechos por la persona en este navegador. */
 export const LOCAL_ORIGIN = Symbol('eidos-local');

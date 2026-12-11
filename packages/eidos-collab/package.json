@@ -17,10 +17,10 @@
 		"README.md"
 	],
 	"scripts": {
-		"test": "node --test tests/*.test.ts"
+		"test": "node --conditions=essia-source --test tests/*.test.ts"
 	},
 	"dependencies": {
-		"@essia/eidos-core": "0.0.1",
+		"essia-eidos-core": "workspace:*",
 		"yjs": "^13.6.33"
 	}
 }

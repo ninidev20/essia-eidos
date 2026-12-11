@@ -8,7 +8,7 @@ import {
 	parseDocument,
 	serializeDocument,
 	type EidosDocument
-} from '@essia/eidos-core';
+} from 'essia-eidos-core';
 
 /** Nombre de archivo seguro a partir del título. */
 export function fileSlug(title: string): string {

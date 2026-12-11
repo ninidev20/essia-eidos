@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { addNode, createDocument } from '@essia/eidos-core';
+import { addNode, createDocument } from 'essia-eidos-core';
 import { buildPreview } from '../src/lib/editor/preview.ts';
 import { flattenTree, nodeLabel, VIEWPORTS } from '../src/lib/editor/labels.ts';
 import { insertionPoint } from '../src/lib/editor/insertion.ts';

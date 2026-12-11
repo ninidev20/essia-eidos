@@ -3,6 +3,7 @@
 	"compilerOptions": {
 		"strict": true,
 		"allowImportingTsExtensions": true,
+		"customConditions": ["essia-source"],
 		"types": ["$app/types", "node"]
 	},
 	"include": [

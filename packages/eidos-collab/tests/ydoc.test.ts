@@ -9,7 +9,7 @@ import {
 	setStyle,
 	updateProps,
 	type EidosDocument
-} from '@essia/eidos-core';
+} from 'essia-eidos-core';
 import { applyDocument, LOCAL_ORIGIN, readDocument, writeDocument } from '../src/index.ts';
 
 function sample(): EidosDocument {

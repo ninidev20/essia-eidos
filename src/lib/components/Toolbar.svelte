@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { createDocument } from '@essia/eidos-core';
+	import { createDocument } from 'essia-eidos-core';
 	import type { Editor } from '#lib/editor/editor.svelte.ts';
 	import { exportSvelteToDisk, exportToDisk, openFromDisk, saveToDisk } from '#lib/editor/files.ts';
 	import { VIEWPORTS } from '#lib/editor/labels.ts';

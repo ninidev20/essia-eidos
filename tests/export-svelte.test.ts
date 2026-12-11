@@ -13,7 +13,7 @@ import {
 	setStyle,
 	updateProps,
 	type EidosDocument
-} from '@essia/eidos-core';
+} from 'essia-eidos-core';
 
 /** Página de muestra con todos los tipos de bloque. */
 function sample(): EidosDocument {

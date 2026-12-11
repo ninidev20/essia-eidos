@@ -1,4 +1,4 @@
-import { canHaveChildren, findParent, type EidosDocument } from '@essia/eidos-core';
+import { canHaveChildren, findParent, type EidosDocument } from 'essia-eidos-core';
 
 /**
  * Dónde va un bloque nuevo: dentro del contenedor elegido, justo después
