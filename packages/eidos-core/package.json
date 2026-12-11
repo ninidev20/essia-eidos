@@ -41,7 +41,7 @@
 		"prepack": "bun run build",
 		"test": "node --test tests/*.test.ts",
 		"test:dist": "node --test tests/dist.test.mjs",
-		"prepublishOnly": "bun run test && bun run test:dist"
+		"prepublishOnly": "bun run build && bun run test && bun run test:dist"
 	},
 	"devDependencies": {
 		"typescript": "^6.0.3"

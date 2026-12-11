@@ -28,6 +28,6 @@ Dentro del repo, la app y las pruebas leen `src/` directo gracias a la condició
 
 ## Publicar
 
-Con la cuenta de npm de Ricardo, desde esta carpeta: `npm publish`. Antes de subir compila (`prepack`) y corre las pruebas (`prepublishOnly`). Para una versión nueva, sube `version` en `package.json`.
+Con la cuenta de npm de Ricardo, desde esta carpeta: `npm publish`. Antes de subir compila y corre las pruebas, también las del paquete compilado (`prepublishOnly`). Para una versión nueva, sube `version` en `package.json`.
 
 Licencia: [MPL-2.0](LICENSE).
