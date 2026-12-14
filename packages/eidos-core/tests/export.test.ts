@@ -64,6 +64,11 @@ void describe('exportar a HTML y CSS', async () => {
 		assert.match(css, /@media \(min-width: 768px\) \{\n {2}\.e-n2 \{\n {4}font-size: 40px;/);
 	});
 
+	await it('los botones no salen subrayados como un enlace cualquiera', () => {
+		const { css } = exportHtml(sample().doc);
+		assert.match(css, /\na \{\n {2}text-decoration: none;\n\}/);
+	});
+
 	await it('no añade atributos de editor salvo que se pidan', () => {
 		const plain = exportHtml(sample().doc).html;
 		assert.doesNotMatch(plain, /data-eidos-id/);

@@ -6,11 +6,27 @@ import { spotFor, topSection, type Spot } from './placement.ts';
  * Opciones cortas para la barra contextual. Son valores CSS normales: lo que
  * se elige aquí se puede afinar después en «Más propiedades».
  */
+/**
+ * Tipos de letra sin descargar nada: cada lista prueba primero letras buenas
+ * que ya traen Mac, Windows, Linux y Android (pilas de modernfontstacks.com).
+ * Van sin comillas porque los valores guardados no las aceptan.
+ */
 export const FONTS: { label: string; value: string }[] = [
 	{ label: 'Moderna', value: 'system-ui, sans-serif' },
-	{ label: 'Clásica', value: 'Georgia, Times New Roman, serif' },
-	{ label: 'Redonda', value: 'Trebuchet MS, Verdana, sans-serif' },
-	{ label: 'Máquina', value: 'ui-monospace, Menlo, monospace' }
+	{
+		label: 'Clásica',
+		value: 'Iowan Old Style, Palatino Linotype, URW Palladio L, P052, serif'
+	},
+	{
+		label: 'Redonda',
+		value:
+			'ui-rounded, Hiragino Maru Gothic ProN, Quicksand, Comfortaa, Manjari, Arial Rounded MT Bold, Calibri, sans-serif'
+	},
+	{
+		label: 'Máquina',
+		value:
+			'ui-monospace, Cascadia Code, Source Code Pro, Menlo, Consolas, DejaVu Sans Mono, monospace'
+	}
 ];
 
 export const TEXT_STYLES: { label: string; type: 'heading' | 'text'; level?: 1 | 2 | 3 }[] = [

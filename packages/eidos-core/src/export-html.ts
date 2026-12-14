@@ -145,6 +145,8 @@ export function exportCss(doc: EidosDocument): string {
 		'*, *::before, *::after {\n  box-sizing: border-box;\n}',
 		'body {\n  margin: 0;\n  font-family: system-ui, sans-serif;\n}',
 		'img {\n  display: block;\n}',
+		// Los enlaces de Eidos son botones: sin el subrayado que pone el navegador.
+		'a {\n  text-decoration: none;\n}',
 		...exportBlockCss(doc)
 	];
 	return blocks.join('\n\n') + '\n';

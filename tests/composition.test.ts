@@ -4,6 +4,7 @@ import {
 	addNode,
 	createDocument,
 	exportStandaloneHtml,
+	isSafeStyleValue,
 	parseDocument,
 	serializeDocument,
 	updateProps
@@ -18,7 +19,7 @@ import {
 import { placeNew, resolvedStyle, spotFor } from '../src/lib/editor/placement.ts';
 import { canvasDrop, type Layout } from '../src/lib/editor/canvas-drop.ts';
 import { brumaDocument } from '../src/lib/editor/demo.ts';
-import { spotAfter, stepSize } from '../src/lib/editor/presets.ts';
+import { FONTS, spotAfter, stepSize } from '../src/lib/editor/presets.ts';
 
 function withImage() {
 	// Lienzo vacío: soltar una foto crea una sección vertical con la foto.
@@ -98,6 +99,25 @@ void describe('dónde cae un bloque nuevo', async () => {
 		assert.equal(resolvedStyle(heading, 'desktop', 'color'), '#1f3a2a');
 		assert.equal(resolvedStyle(heading, 'base', 'font-size'), '52px');
 		assert.equal(resolvedStyle(heading, 'desktop', 'font-size'), '96px');
+	});
+});
+
+void describe('tipos de letra', async () => {
+	await it('cada tipo de letra es un valor que se puede guardar y abrir', () => {
+		for (const font of FONTS) assert.ok(isSafeStyleValue(font.value), font.label);
+	});
+
+	await it('la letra clásica no se queda en Times: prueba antes letras de libro de cada sistema', () => {
+		const classic = FONTS.find((f) => f.label === 'Clásica')!.value;
+		assert.doesNotMatch(classic, /^Georgia|Times/);
+		assert.match(classic, /serif$/);
+	});
+
+	await it('Bruma usa la letra clásica del menú, así sale marcada al elegir un título', () => {
+		const classic = FONTS.find((f) => f.label === 'Clásica')!.value;
+		const doc = brumaDocument('');
+		const heading = Object.values(doc.nodes).find((n) => n.props.text === 'Café entre nubes.');
+		assert.equal(resolvedStyle(heading, 'base', 'font-family'), classic);
 	});
 });
 

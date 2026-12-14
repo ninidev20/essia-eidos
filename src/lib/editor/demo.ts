@@ -10,6 +10,7 @@ import {
 	type StyleMap,
 	type StyleProperty
 } from 'essia-eidos-core';
+import { FONTS } from './presets.ts';
 import { applyLayout, type LayoutKind } from './compositions.ts';
 import { BRUMA_IMAGE } from './demo-image.ts';
 
@@ -29,7 +30,7 @@ interface Spec {
 	children?: Spec[];
 }
 
-const SERIF = 'Georgia, Times New Roman, serif';
+const SERIF = FONTS.find((f) => f.label === 'Clásica')!.value;
 const VERDE = '#1f3a2a';
 const MARFIL = '#f7f1e6';
 

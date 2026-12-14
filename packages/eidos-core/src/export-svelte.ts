@@ -20,7 +20,8 @@ export const SVELTE_PROJECT_VERSIONS = {
 const GLOBAL_CSS = [
 	':global(*, *::before, *::after) {\n  box-sizing: border-box;\n}',
 	':global(body) {\n  margin: 0;\n  font-family: system-ui, sans-serif;\n}',
-	':global(img) {\n  display: block;\n}'
+	':global(img) {\n  display: block;\n}',
+	':global(a) {\n  text-decoration: none;\n}'
 ];
 
 function indent(text: string, pad: string): string {
