@@ -16,3 +16,4 @@ Un archivo por ticket, con lo que lo bloquea. **Orden (Ricardo, 2026-12-11): pri
 | 10  | [Desplegar la app](10-desplegar.md)                                                        | hecho               |
 | 11  | [Servidor de señalización](11-senalizacion.md)                                             | hecho               |
 | 12  | [Diseño visual del editor](12-diseno-editor.md)                                            | hecho               |
+| 13  | [Lienzo protagonista: rediseño con controles flotantes](13-lienzo-protagonista.md)         | en curso (PR)       |

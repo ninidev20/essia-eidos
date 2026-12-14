@@ -9,7 +9,7 @@ Eidos es la primera herramienta de [ESSIA](https://github.com/ninidev20/essia-si
 - **Nada se sube:** las imágenes se procesan en tu navegador.
 - **Código limpio:** exporta un `index.html` con su CSS, móvil primero, o un proyecto de Svelte 5 o de React con Vite, en un ZIP.
 
-> Estado: **v0 en desarrollo**. Todavía no hay colaboración por link ni exportación a React. Ver [docs/SPEC.md](docs/SPEC.md) y [docs/tickets](docs/tickets/README.md).
+> Estado: **v0 en desarrollo**. El lienzo ocupa toda la pantalla: tocas un bloque para editarlo, escribes encima y añades desde la barra de abajo. Ver [docs/SPEC.md](docs/SPEC.md) y [docs/tickets](docs/tickets/README.md).
 
 ## Desarrollo
 

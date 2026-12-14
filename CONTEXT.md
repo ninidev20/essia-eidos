@@ -20,6 +20,18 @@ _Avoid_: nodo, elemento, componente
 Una de las tres vistas en que se ajusta el estilo de un bloque: móvil (la base), tablet y escritorio.
 _Avoid_: breakpoint, dispositivo
 
+**Lienzo**:
+La página tal como se verá, a pantalla completa en el editor. Ahí se elige, se escribe y se arrastra. Los controles flotan encima: la barra de arriba, la barra de abajo para añadir y la barra contextual junto a lo elegido.
+_Avoid_: canvas, preview
+
+**Composición**:
+Cómo se reparten los bloques dentro de una sección: en vertical, en horizontal, en dos o tres columnas, centrado o en cuadrícula. Cambiar de composición nunca borra bloques.
+_Avoid_: layout, grid
+
+**Sección lista**:
+Una sección que ya trae bloques normales para editar: portada, imagen con texto, texto con imagen, llamada a la acción, cuadrícula.
+_Avoid_: plantilla de página, template
+
 **Exportar**:
 Convertir un proyecto en código que la persona se lleva (HTML y CSS, o un componente de un framework). Exportar no cambia el proyecto.
 _Avoid_: compilar, publicar
