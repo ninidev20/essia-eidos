@@ -573,6 +573,11 @@
 		animation: aparece 140ms var(--curva);
 	}
 
+	/* Nada se encoge: si no cabe, la barra se desliza de lado. */
+	.bar > :global(*) {
+		flex-shrink: 0;
+	}
+
 	.bar.docked {
 		max-width: 100%;
 		overflow-x: auto;
