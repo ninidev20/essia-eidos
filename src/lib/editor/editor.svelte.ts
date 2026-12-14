@@ -1,6 +1,7 @@
 import {
-	addNode,
+	convertNode,
 	createDocument,
+	duplicateNode,
 	findParent,
 	moveNode,
 	removeNode,
@@ -13,7 +14,8 @@ import {
 	type StyleProperty
 } from 'essia-eidos-core';
 import { indentTarget, outdentTarget, type DropTarget } from './drop.ts';
-import { insertionPoint } from './insertion.ts';
+import { applyLayout, insertTemplate, type LayoutKind, type TemplateKind } from './compositions.ts';
+import { LOOK_PROPERTIES, placeExisting, placeNew, spotFor, type Spot } from './placement.ts';
 
 const HISTORY_LIMIT = 100;
 
@@ -125,18 +127,6 @@ export class Editor {
 		this.#keepSelection();
 	}
 
-	add(type: Exclude<NodeType, 'page'>) {
-		const { parent, index } = insertionPoint(this.doc, this.selected);
-		let created = '';
-		const idPrefix = this.sink?.idPrefix;
-		const ok = this.apply((doc) => {
-			const result = addNode(doc, parent, type, index, { idPrefix });
-			created = result.id;
-			return result.doc;
-		});
-		if (ok) this.selected = created;
-	}
-
 	setProps(props: Partial<NodeProps>) {
 		const id = this.selected;
 		if (id) this.apply((doc) => updateProps(doc, id, props));
@@ -146,6 +136,106 @@ export class Editor {
 		const id = this.selected;
 		const bp = this.breakpoint;
 		if (id) this.apply((doc) => setStyle(doc, id, bp, property, value));
+	}
+
+	/**
+	 * Cambia un estilo como lo espera alguien que no diseña: el aspecto (color,
+	 * letra, bordes) vale para todas las pantallas; el tamaño y el espacio,
+	 * solo para la vista que se está mirando.
+	 */
+	setLook(property: StyleProperty, value: string, id = this.selected) {
+		this.setLooks([[property, value]], LOOK_PROPERTIES.has(property), id);
+	}
+
+	/**
+	 * Varios estilos en un solo paso del historial. Con `everywhere`, el valor
+	 * se pone para todas las pantallas (y se quitan los cambios por pantalla);
+	 * si no, solo para la vista actual.
+	 */
+	setLooks(entries: [StyleProperty, string][], everywhere = true, id = this.selected) {
+		if (!id) return;
+		const bp = everywhere ? 'base' : this.breakpoint;
+		this.apply((doc) => {
+			let next = doc;
+			for (const [property, value] of entries) {
+				next = setStyle(next, id, bp, property, value);
+				if (!everywhere || bp !== 'base') continue;
+				for (const other of ['tablet', 'desktop'] as const) {
+					if (next.nodes[id].style[other]?.[property] !== undefined) {
+						next = setStyle(next, id, other, property, '');
+					}
+				}
+			}
+			return next;
+		});
+	}
+
+	/** Cambia el texto de un bloque (al escribir directo en el lienzo). */
+	setText(id: string, text: string) {
+		if (!this.doc.nodes[id]) return;
+		this.apply((doc) => updateProps(doc, id, { text }));
+	}
+
+	/** Crea un bloque donde tiene sentido según lo elegido, o en el lugar indicado. */
+	place(type: Exclude<NodeType, 'page'>, spot?: Spot, props?: Partial<NodeProps>) {
+		const where = spot ?? spotFor(this.doc, this.selected, type);
+		let created = '';
+		const idPrefix = this.sink?.idPrefix;
+		const ok = this.apply((doc) => {
+			const result = placeNew(doc, where, type, { idPrefix });
+			created = result.id;
+			return props ? updateProps(result.doc, result.id, props) : result.doc;
+		});
+		if (ok) this.selected = created;
+		return ok ? created : null;
+	}
+
+	/** Mueve un bloque que ya existe a un lugar del lienzo. */
+	moveTo(id: string, spot: Spot) {
+		const idPrefix = this.sink?.idPrefix;
+		const ok = this.apply((doc) => placeExisting(doc, id, spot, { idPrefix }));
+		if (ok) this.selected = id;
+		return ok;
+	}
+
+	/** Inserta una sección ya armada (composición o plantilla). */
+	insert(kind: TemplateKind, spot?: Spot) {
+		const where = spot ?? spotFor(this.doc, this.selected, 'section');
+		let created = '';
+		const idPrefix = this.sink?.idPrefix;
+		const ok = this.apply((doc) => {
+			const result = insertTemplate(doc, where.parent, where.index, kind, { idPrefix });
+			created = result.id;
+			return result.doc;
+		});
+		if (ok) this.selected = created;
+		return ok;
+	}
+
+	/** Cambia la composición de una sección o columna sin perder bloques. */
+	layout(kind: LayoutKind, id = this.selected) {
+		if (!id) return;
+		const idPrefix = this.sink?.idPrefix;
+		this.apply((doc) => applyLayout(doc, id, kind, { idPrefix }));
+	}
+
+	duplicate() {
+		const id = this.selected;
+		if (!id || id === this.doc.root) return;
+		let created = '';
+		const idPrefix = this.sink?.idPrefix;
+		const ok = this.apply((doc) => {
+			const result = duplicateNode(doc, id, { idPrefix });
+			created = result.id;
+			return result.doc;
+		});
+		if (ok) this.selected = created;
+	}
+
+	/** Pasa un título a texto o un texto a título. */
+	convert(type: 'heading' | 'text', level: 1 | 2 | 3 = 1) {
+		const id = this.selected;
+		if (id) this.apply((doc) => convertNode(doc, id, type, level));
 	}
 
 	setTitle(title: string) {

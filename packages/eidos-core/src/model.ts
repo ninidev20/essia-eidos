@@ -42,7 +42,17 @@ export const STYLE_PROPERTIES = [
 	'display',
 	'flex-direction',
 	'align-items',
-	'justify-content'
+	'justify-content',
+	'grid-template-columns',
+	'font-family',
+	'font-style',
+	'letter-spacing',
+	'text-transform',
+	'opacity',
+	'aspect-ratio',
+	'object-fit',
+	'height',
+	'min-height'
 ] as const;
 
 export type StyleProperty = (typeof STYLE_PROPERTIES)[number];

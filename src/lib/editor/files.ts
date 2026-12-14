@@ -125,6 +125,25 @@ export async function imageToDataUrl(file: File, maxSide = 1600): Promise<string
 	return canvas.toDataURL('image/webp', 0.85);
 }
 
+/** Pide una imagen del equipo (o de la cámara en el celular). */
+export function chooseImage(): Promise<File | null> {
+	return new Promise((resolve) => {
+		const input = document.createElement('input');
+		input.type = 'file';
+		input.accept = 'image/*';
+		input.addEventListener('change', () => resolve(input.files?.[0] ?? null));
+		input.addEventListener('cancel', () => resolve(null));
+		input.click();
+	});
+}
+
+/** Una imagen lista para el documento: WebP liviana y un texto alternativo inicial. */
+export async function readImage(file: File): Promise<{ src: string; alt: string }> {
+	if (!file.type.startsWith('image/')) throw new Error('Ese archivo no es una imagen.');
+	const alt = file.name.replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ');
+	return { src: await imageToDataUrl(file), alt };
+}
+
 const AUTOSAVE_KEY = 'essia-eidos:autosave';
 
 export function loadAutosave(): EidosDocument | null {
