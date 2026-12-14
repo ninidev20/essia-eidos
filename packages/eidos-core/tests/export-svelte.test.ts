@@ -67,6 +67,7 @@ void describe('exportar a Svelte', async () => {
 	await it('pone los estilos globales con :global y los de cada bloque con media queries', () => {
 		const component = exportSvelteComponent(sample());
 		assert.match(component, /:global\(body\)/);
+		assert.match(component, /:global\(a\) \{\n\s*text-decoration: none;/);
 		assert.match(component, /@media \(min-width: 768px\)/);
 		assert.match(component, /font-size: 40px;/);
 	});
