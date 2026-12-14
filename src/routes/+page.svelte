@@ -38,6 +38,8 @@
 		// después, lo último que hiciste en este navegador.
 		const saved = loadAutosave();
 		editor.load(saved ?? loadBruma());
+		// En una pantalla ancha se empieza viendo la computadora; en el celular, el celular.
+		if (matchMedia('(min-width: 64rem)').matches) editor.breakpoint = 'desktop';
 		ready = true;
 		joinFromHash();
 		window.addEventListener('hashchange', joinFromHash);

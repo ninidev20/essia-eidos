@@ -37,7 +37,13 @@ const nav = (text: string): Spec => ({
 	type: 'button',
 	props: { text, href: '#' },
 	style: {
-		base: { color: VERDE, 'font-size': '18px', 'font-family': SERIF, padding: '4px 0' }
+		base: {
+			color: VERDE,
+			'background-color': 'transparent',
+			'font-size': '18px',
+			'font-family': SERIF,
+			padding: '4px 0'
+		}
 	}
 });
 
