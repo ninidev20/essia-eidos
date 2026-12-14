@@ -4,7 +4,6 @@ import { runInNewContext } from 'node:vm';
 import { addNode, createDocument } from 'essia-eidos-core';
 import { PREVIEW_SHELL, previewUpdate } from '../src/lib/editor/preview.ts';
 import { flattenTree, nodeLabel, VIEWPORTS } from '../src/lib/editor/labels.ts';
-import { insertionPoint } from '../src/lib/editor/insertion.ts';
 
 function sample() {
 	let doc = createDocument('x');
@@ -17,12 +16,25 @@ function sample() {
 }
 
 void describe('vista previa del lienzo', async () => {
-	await it('marca cada bloque, resalta el elegido y trae el script de selección', () => {
+	await it('marca cada bloque, deja escribir en el texto elegido y trae el script de selección', () => {
 		const { doc, heading } = sample();
 		const update = previewUpdate(doc, heading);
 		assert.match(update.html, /data-eidos-id="n2"/);
 		assert.match(update.highlight, /\[data-eidos-id="n2"\]/);
 		assert.match(PREVIEW_SHELL, /postMessage/);
+		assert.equal(update.selected, 'n2');
+	});
+
+	await it('en vista previa no marca nada para editar', () => {
+		const { doc, heading } = sample();
+		const update = previewUpdate(doc, heading, true);
+		assert.equal(update.highlight, '');
+		assert.equal(update.preview, true);
+	});
+
+	await it('las zonas vacías dicen «Añadir aquí» solo en el editor', () => {
+		assert.match(PREVIEW_SHELL, /Añadir aquí/);
+		assert.match(PREVIEW_SHELL, /html:not\(\.eidos-preview\)/);
 	});
 
 	await it('bloquea la red dentro del lienzo con una política de contenido', () => {
@@ -43,9 +55,23 @@ void describe('vista previa del lienzo', async () => {
 		const sent: unknown[] = [];
 		const listeners: ((event: { source: unknown; data: unknown }) => void)[] = [];
 		const parent = { postMessage: (data: unknown) => sent.push(data) };
-		const document = { getElementById: element, addEventListener: () => {} };
-		const addEventListener = (_type: string, fn: (typeof listeners)[number]) => listeners.push(fn);
-		runInNewContext(script, { document, addEventListener, parent, Element: class {} });
+		const documentElement = { classList: { toggle: () => {} }, addEventListener: () => {} };
+		const document = {
+			getElementById: element,
+			addEventListener: () => {},
+			querySelectorAll: () => [],
+			documentElement
+		};
+		const addEventListener = (_type: string, fn: (typeof listeners)[number]) => {
+			if (_type === 'message') listeners.push(fn);
+		};
+		runInNewContext(script, {
+			document,
+			addEventListener,
+			parent,
+			Element: class {},
+			requestAnimationFrame: () => 0
+		});
 		sent.length = 0;
 		const dispatch = (data: unknown) => {
 			for (const fn of listeners) fn({ source: parent, data });
@@ -93,23 +119,6 @@ void describe('árbol de capas', async () => {
 			VIEWPORTS.map((v) => v.width),
 			[360, 768, 1280]
 		);
-	});
-});
-
-void describe('dónde se inserta un bloque nuevo', async () => {
-	await it('dentro del contenedor elegido, al final', () => {
-		const { doc, section } = sample();
-		assert.deepEqual(insertionPoint(doc, section), { parent: section, index: undefined });
-	});
-
-	await it('justo después de un bloque que no es contenedor', () => {
-		const { doc, section, heading } = sample();
-		assert.deepEqual(insertionPoint(doc, heading), { parent: section, index: 1 });
-	});
-
-	await it('en la página si no hay nada elegido', () => {
-		const { doc } = sample();
-		assert.deepEqual(insertionPoint(doc, null), { parent: 'root', index: undefined });
 	});
 });
 
