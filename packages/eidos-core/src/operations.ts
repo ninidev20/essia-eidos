@@ -183,3 +183,65 @@ export function moveNode(
 	nodes[newParentId] = { ...newParent, children: insertAt(newParent.children, id, index) };
 	return { ...doc, nodes };
 }
+
+/**
+ * Copia un bloque con todos sus hijos (ids nuevos) y la pone justo después
+ * del original. Devuelve el id de la copia.
+ */
+export function duplicateNode(
+	doc: EidosDocument,
+	id: string,
+	options: AddNodeOptions = {}
+): { doc: EidosDocument; id: string } {
+	if (id === doc.root) throw new Error('No se puede duplicar la página raíz.');
+	getNode(doc, id);
+	const parentId = findParent(doc, id);
+	if (!parentId) throw new Error(`El bloque «${id}» no está en la página.`);
+	const prefix = options.idPrefix ?? '';
+	if (!/^[a-z]{0,8}$/.test(prefix))
+		throw new Error('El prefijo de id solo admite letras minúsculas.');
+	const nodes = { ...doc.nodes };
+	let counter = doc.nextId;
+	const nextId = () => {
+		let candidate = `n${prefix}${counter++}`;
+		while (Object.hasOwn(nodes, candidate)) candidate = `n${prefix}${counter++}`;
+		return candidate;
+	};
+	const copy = (sourceId: string): string => {
+		const source = doc.nodes[sourceId];
+		const newId = nextId();
+		// Se reserva el id antes de copiar los hijos para que no lo reutilicen.
+		nodes[newId] = { ...source, id: newId, children: [] };
+		const children = source.children.map(copy);
+		const style: EidosNode['style'] = {};
+		for (const [bp, map] of Object.entries(source.style)) {
+			style[bp as Breakpoint] = { ...map };
+		}
+		nodes[newId] = { id: newId, type: source.type, props: { ...source.props }, style, children };
+		return newId;
+	};
+	const cloneId = copy(id);
+	const parent = nodes[parentId];
+	const at = parent.children.indexOf(id) + 1;
+	nodes[parentId] = { ...parent, children: insertAt(parent.children, cloneId, at) };
+	return { id: cloneId, doc: { ...doc, nextId: counter, nodes } };
+}
+
+const TEXT_TYPES: ReadonlySet<NodeType> = new Set(['heading', 'text']);
+
+/** Cambia un párrafo a título (o al revés) sin perder el texto ni los estilos. */
+export function convertNode(
+	doc: EidosDocument,
+	id: string,
+	type: 'heading' | 'text',
+	level: 1 | 2 | 3 = 1
+): EidosDocument {
+	const node = getNode(doc, id);
+	if (!TEXT_TYPES.has(node.type) || !TEXT_TYPES.has(type)) {
+		throw new Error(`No se puede convertir «${node.type}» en «${type}».`);
+	}
+	const props: NodeProps = { ...node.props };
+	if (type === 'heading') props.level = level;
+	else delete props.level;
+	return { ...doc, nodes: { ...doc.nodes, [id]: { ...node, type, props } } };
+}
