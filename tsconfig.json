@@ -17,5 +17,6 @@
 		"cloudflare.config.ts",
 		"prettier.config.js",
 		"eslint.config.js"
-	]
+	],
+	"exclude": ["src/service-worker"]
 }
