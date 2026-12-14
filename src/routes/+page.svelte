@@ -1,19 +1,28 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import BlockPalette from '#lib/components/BlockPalette.svelte';
-	import Canvas from '#lib/components/Canvas.svelte';
+	import CreationBar from '#lib/components/CreationBar.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import Inspector from '#lib/components/Inspector.svelte';
 	import LayerTree from '#lib/components/LayerTree.svelte';
+	import { closeMenus } from '#lib/components/menus.svelte.ts';
 	import ShareDialog from '#lib/components/ShareDialog.svelte';
-	import Toolbar from '#lib/components/Toolbar.svelte';
+	import Sheet from '#lib/components/Sheet.svelte';
+	import Stage from '#lib/components/Stage.svelte';
+	import TopBar from '#lib/components/TopBar.svelte';
 	import { CollabSession } from '#lib/collab/session.svelte.ts';
+	import { loadBruma } from '#lib/editor/demo.ts';
+	import { DragController } from '#lib/editor/drag.svelte.ts';
 	import { Editor } from '#lib/editor/editor.svelte.ts';
 	import { loadAutosave, writeAutosave } from '#lib/editor/files.ts';
+	import { addImage } from '#lib/editor/images.ts';
 
 	const editor = new Editor();
 	const collab = new CollabSession(editor);
+	const drag = new DragController();
 	let share = $state<{ open(): void }>();
 	let ready = $state(false);
+	let preview = $state(false);
+	let panel = $state<'layers' | 'properties' | null>(null);
 
 	function joinFromHash() {
 		collab.joinFromHash(location.hash).catch((error: unknown) => {
@@ -25,8 +34,10 @@
 	}
 
 	onMount(() => {
+		// La primera vez se abre el ejemplo Bruma para ver cómo se edita;
+		// después, lo último que hiciste en este navegador.
 		const saved = loadAutosave();
-		if (saved) editor.load(saved);
+		editor.load(saved ?? loadBruma());
 		ready = true;
 		joinFromHash();
 		window.addEventListener('hashchange', joinFromHash);
@@ -41,6 +52,16 @@
 		if (ready && collab.role !== 'guest') writeAutosave(editor.doc);
 	});
 
+	// Los avisos se van solos; los errores esperan a que los cierres.
+	$effect(() => {
+		const message = editor.message;
+		if (!message || message.kind === 'error') return;
+		const timer = setTimeout(() => {
+			if (editor.message === message) editor.message = null;
+		}, 4500);
+		return () => clearTimeout(timer);
+	});
+
 	function isTyping(target: EventTarget | null) {
 		return (
 			target instanceof HTMLElement &&
@@ -48,24 +69,38 @@
 		);
 	}
 
-	function onKeydown(event: KeyboardEvent) {
-		if (isTyping(event.target)) return;
-		const mod = event.ctrlKey || event.metaKey;
-		if (mod && event.key.toLowerCase() === 'z') {
-			event.preventDefault();
-			if (event.shiftKey) editor.redo();
+	/** Atajos de teclado. Llegan de esta ventana y del lienzo. */
+	function shortcut(key: string, ctrl: boolean, shift: boolean): boolean {
+		const lower = key.toLowerCase();
+		if (ctrl && lower === 'z') {
+			if (shift) editor.redo();
 			else editor.undo();
-		} else if (mod && event.key.toLowerCase() === 'y') {
-			event.preventDefault();
+		} else if (ctrl && lower === 'y') {
 			editor.redo();
-		} else if (event.key === 'Delete' || event.key === 'Backspace') {
-			if (editor.selected && editor.selected !== editor.doc.root) {
-				event.preventDefault();
-				editor.remove();
-			}
-		} else if (event.key === 'Escape') {
-			editor.selected = null;
+		} else if (ctrl && lower === 'd') {
+			editor.duplicate();
+		} else if (key === 'Delete' || key === 'Backspace') {
+			if (!editor.selected || editor.selected === editor.doc.root) return false;
+			editor.remove();
+		} else if (key === 'Escape') {
+			if (preview) preview = false;
+			else if (panel) panel = null;
+			else editor.selected = null;
+		} else {
+			return false;
 		}
+		return true;
+	}
+
+	function onKeydown(event: KeyboardEvent) {
+		if (isTyping(event.target) || drag.item) return;
+		if (shortcut(event.key, event.ctrlKey || event.metaKey, event.shiftKey)) event.preventDefault();
+	}
+
+	function startPreview() {
+		closeMenus();
+		panel = null;
+		preview = true;
 	}
 </script>
 
@@ -79,126 +114,91 @@
 	/>
 </svelte:head>
 
-<div class="layout">
-	<header>
-		<Toolbar {editor} {collab} onShare={() => share?.open()} />
-		<ShareDialog bind:this={share} {collab} />
-	</header>
-
-	<aside id="tools" aria-label="Bloques y capas">
-		<BlockPalette {editor} />
-		<LayerTree {editor} />
-	</aside>
-
-	<main>
-		{#if collab.waiting}
-			<div class="waiting" role="status">
-				<p>Esperando el proyecto compartido…</p>
-				<p class="small">
-					Llega cuando alguien que ya está en la sala esté conectado. Si nadie responde, pide que te
-					compartan el link otra vez.
-				</p>
-				<button type="button" onclick={() => collab.leave()}>Volver a mi página</button>
-			</div>
-		{:else}
-			<Canvas {editor} />
-		{/if}
-	</main>
-
-	<aside id="properties" aria-label="Propiedades del bloque">
-		<Inspector {editor} />
-	</aside>
-
-	<footer>
-		<p role="status" aria-live="polite" class:error={editor.message?.kind === 'error'}>
-			{editor.message?.text ??
-				'Todo se guarda en este navegador. Usa Guardar para llevarte el archivo .eidos.'}
+{#if collab.waiting}
+	<div class="waiting" role="status">
+		<p>Esperando el proyecto compartido…</p>
+		<p class="small">
+			Llega cuando alguien que ya está en la sala esté conectado. Si nadie responde, pide que te
+			compartan el link otra vez.
 		</p>
-		<p class="credits">
-			Hecho por NiniDev20 ·
-			<a href="https://github.com/ninidev20/essia-eidos" target="_blank" rel="noopener noreferrer">
-				Código fuente (AGPL-3.0)
-			</a>
-		</p>
-	</footer>
-</div>
+		<button type="button" onclick={() => collab.leave()}>Volver a mi página</button>
+	</div>
+{:else}
+	<Stage
+		{editor}
+		{drag}
+		{preview}
+		onKey={(k: { key: string; ctrl: boolean; shift: boolean }) => shortcut(k.key, k.ctrl, k.shift)}
+		onMore={() => (panel = 'properties')}
+	/>
+{/if}
+
+{#if preview}
+	<div class="preview-bar" role="group" aria-label="Vista previa">
+		<button type="button" class="back" onclick={() => (preview = false)}>
+			<Icon name="back" /> Volver a editar
+		</button>
+		<span class="views">
+			<button
+				type="button"
+				aria-label="Computadora"
+				aria-pressed={editor.breakpoint === 'desktop'}
+				onclick={() => (editor.breakpoint = 'desktop')}
+			>
+				<Icon name="desktop" />
+			</button>
+			<button
+				type="button"
+				aria-label="Celular"
+				aria-pressed={editor.breakpoint === 'base'}
+				onclick={() => (editor.breakpoint = 'base')}
+			>
+				<Icon name="phone" />
+			</button>
+		</span>
+	</div>
+{:else}
+	<TopBar
+		{editor}
+		{collab}
+		onShare={() => share?.open()}
+		onLayers={() => (panel = 'layers')}
+		onPreview={startPreview}
+	/>
+	{#if !collab.waiting}
+		<CreationBar {editor} {drag} onImage={() => addImage(editor)} />
+	{/if}
+
+	{#if panel === 'layers'}
+		<Sheet title="Capas" onClose={() => (panel = null)}>
+			<LayerTree {editor} />
+		</Sheet>
+	{:else if panel === 'properties'}
+		<Sheet title="Más propiedades" onClose={() => (panel = null)}>
+			<Inspector {editor} />
+		</Sheet>
+	{/if}
+{/if}
+
+<ShareDialog bind:this={share} {collab} />
+
+{#if editor.message}
+	<div class="toast" class:error={editor.message.kind === 'error'} role="status" aria-live="polite">
+		<span>{editor.message.text}</span>
+		<button type="button" aria-label="Cerrar aviso" onclick={() => (editor.message = null)}>
+			<Icon name="close" size={16} />
+		</button>
+	</div>
+{/if}
 
 <style>
-	.layout {
-		display: grid;
-		grid-template-areas:
-			'header'
-			'content'
-			'tools'
-			'properties'
-			'footer';
-		grid-template-rows: auto minmax(70vh, 1fr) auto auto auto;
-		min-height: 100vh;
-	}
-
-	@media (min-width: 64rem) {
-		.layout {
-			grid-template-areas:
-				'header header header'
-				'tools content properties'
-				'footer footer footer';
-			grid-template-columns: 15rem 1fr 18rem;
-			grid-template-rows: auto 1fr auto;
-			height: 100vh;
-			min-height: 0;
-		}
-
-		#tools,
-		#properties {
-			overflow: auto;
-		}
-
-		main {
-			min-height: 0;
-		}
-	}
-
-	header {
-		grid-area: header;
-		border-bottom: 1px solid var(--borde);
-		background: rgba(14, 9, 29, 0.78);
-		backdrop-filter: blur(14px);
-		-webkit-backdrop-filter: blur(14px);
-		box-shadow: inset 0 -1px 0 rgba(243, 196, 118, 0.08);
-	}
-
-	#tools {
-		grid-area: tools;
-		display: grid;
-		align-content: start;
-		gap: 1.4rem;
-		padding: 1rem;
-		background: var(--panel);
-		border-right: 1px solid var(--borde);
-		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
-	}
-
-	main {
-		grid-area: content;
-		min-width: 0;
-	}
-
-	#properties {
-		grid-area: properties;
-		padding: 1rem;
-		background: var(--panel);
-		border-left: 1px solid var(--borde);
-		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
-	}
-
 	.waiting {
+		position: fixed;
+		inset: 0;
 		display: grid;
 		place-content: center;
 		justify-items: center;
 		gap: 0.5rem;
-		height: 100%;
 		padding: 2rem;
 		text-align: center;
 	}
@@ -213,28 +213,99 @@
 		font-size: 0.9rem;
 	}
 
-	footer {
-		grid-area: footer;
+	.preview-bar {
+		position: fixed;
+		z-index: 40;
+		top: calc(12px + env(safe-area-inset-top));
+		left: 50%;
+		translate: -50% 0;
 		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 0.4rem 1rem;
-		padding: 0.5rem 0.9rem;
-		border-top: 1px solid var(--borde);
-		font-size: 0.8rem;
-		color: var(--texto-tenue);
-		background: rgba(11, 7, 24, 0.72);
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.3rem;
+		border: 1px solid var(--borde);
+		border-radius: 16px;
+		background: rgba(23, 17, 43, 0.86);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
 	}
 
-	footer p {
-		margin: 0;
+	.preview-bar button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 2.5rem;
+		border-color: transparent;
+		background: transparent;
 	}
 
-	footer .error {
+	.preview-bar .back {
+		padding: 0.3rem 0.9rem;
+		background: var(--oro);
+		color: #1d162b;
+		font-weight: 650;
+		border-radius: 12px;
+	}
+
+	.preview-bar .back:hover {
+		background: var(--oro-brillo);
+	}
+
+	.views {
+		display: flex;
+		gap: 0.1rem;
+	}
+
+	.views button {
+		width: 2.5rem;
+		padding: 0;
+		justify-content: center;
+		border-radius: 10px;
+	}
+
+	.views button[aria-pressed='true'] {
+		background: var(--violeta);
+		color: #fff;
+	}
+
+	.toast {
+		position: fixed;
+		z-index: 70;
+		left: 50%;
+		bottom: calc(96px + env(safe-area-inset-bottom));
+		translate: -50% 0;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		max-width: calc(100% - 24px);
+		padding: 0.45rem 0.45rem 0.45rem 1rem;
+		border: 1px solid var(--borde-oro);
+		border-radius: 14px;
+		background: rgba(23, 17, 43, 0.96);
+		box-shadow: 0 18px 40px -18px rgba(4, 2, 10, 0.95);
+		font-size: 0.88rem;
+		animation: entra 200ms var(--curva);
+	}
+
+	.toast.error {
+		border-color: rgba(255, 180, 168, 0.5);
 		color: var(--error);
 	}
 
-	footer a {
-		color: var(--oro);
+	.toast button {
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		min-height: 2rem;
+		padding: 0;
+		border-color: transparent;
+		background: transparent;
+	}
+
+	@keyframes entra {
+		from {
+			opacity: 0;
+			translate: -50% 8px;
+		}
 	}
 </style>
