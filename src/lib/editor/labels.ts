@@ -43,7 +43,17 @@ export const STYLE_LABELS: Record<StyleProperty, string> = {
 	display: 'Disposición',
 	'flex-direction': 'Dirección',
 	'align-items': 'Alinear (eje cruzado)',
-	'justify-content': 'Repartir (eje principal)'
+	'justify-content': 'Repartir (eje principal)',
+	'grid-template-columns': 'Columnas de la cuadrícula',
+	'font-family': 'Tipo de letra',
+	'font-style': 'Cursiva',
+	'letter-spacing': 'Espacio entre letras',
+	'text-transform': 'Mayúsculas',
+	opacity: 'Opacidad',
+	'aspect-ratio': 'Proporción',
+	'object-fit': 'Ajuste de la imagen',
+	height: 'Alto',
+	'min-height': 'Alto mínimo'
 };
 
 /** Opciones cerradas para las propiedades que lo permiten. */
@@ -53,7 +63,10 @@ export const STYLE_OPTIONS: Partial<Record<StyleProperty, string[]>> = {
 	display: ['block', 'flex', 'grid', 'inline-block', 'none'],
 	'flex-direction': ['column', 'row'],
 	'align-items': ['stretch', 'flex-start', 'center', 'flex-end'],
-	'justify-content': ['flex-start', 'center', 'flex-end', 'space-between']
+	'justify-content': ['flex-start', 'center', 'flex-end', 'space-between'],
+	'font-style': ['normal', 'italic'],
+	'text-transform': ['none', 'uppercase', 'lowercase', 'capitalize'],
+	'object-fit': ['cover', 'contain', 'fill']
 };
 
 export const COLOR_PROPERTIES: ReadonlySet<StyleProperty> = new Set(['color', 'background-color']);
