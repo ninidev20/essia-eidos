@@ -1,15 +1,27 @@
 // Service worker de Eidos: guarda la app al instalarla para que abra sin internet.
 import { self } from '$app/service-worker';
 import { version } from '$app/env';
-import { assets, immutable } from '$app/manifest';
-import { APP_SHELL, cacheName, strategyFor } from '../lib/pwa.ts';
+import { assets, immutable, prerendered } from '$app/manifest';
+import {
+	appShell,
+	baseFromScript,
+	cacheName,
+	inBase,
+	isOwnCache,
+	strategyFor
+} from '../lib/pwa.ts';
 
-const CACHE = cacheName(version);
-const absolute = (path: string) => (path.startsWith('/') ? path : `/${path}`);
+// '' en el subdominio, '/eidos' en ninidev20.dev/eidos.
+const BASE = baseFromScript(self.location.href);
+const APP_SHELL = appShell(BASE);
+const CACHE = cacheName(version, BASE);
 const PRECACHE = [
-	APP_SHELL,
-	...immutable.map((f) => absolute(f.path)),
-	...assets.map((f) => absolute(f.path))
+	...new Set([
+		APP_SHELL,
+		...immutable.map((f) => inBase(BASE, f.path)),
+		...assets.map((f) => inBase(BASE, f.path)),
+		...prerendered.map((f) => inBase(BASE, f.path))
+	])
 ];
 const PRECACHED = new Set(PRECACHE);
 
@@ -18,17 +30,21 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-	// Borra los cachés de versiones anteriores.
+	// Borra los cachés de versiones anteriores de esta copia, nunca los de otras apps.
 	event.waitUntil(
 		caches
 			.keys()
-			.then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+			.then((keys) =>
+				Promise.all(
+					keys.filter((k) => k !== CACHE && isOwnCache(k, BASE)).map((k) => caches.delete(k))
+				)
+			)
 	);
 });
 
 self.addEventListener('fetch', (event) => {
 	const { request } = event;
-	const strategy = strategyFor(request, self.location.origin, PRECACHED);
+	const strategy = strategyFor(request, self.location.origin, PRECACHED, BASE);
 	if (strategy === 'ignore') return;
 
 	event.respondWith(
