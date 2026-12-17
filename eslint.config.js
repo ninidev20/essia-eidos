@@ -12,7 +12,7 @@ export default defineConfig(
 	includeIgnoreFile(gitignorePath),
 	// static/ se sirve tal cual (mudanza.js es JavaScript con tipos JSDoc, revisado por svelte-check),
 	// y el IndexedDB falso de las pruebas no imita los tipos del navegador.
-	{ ignores: ['static/**', 'tests/apoyo/**'] },
+	{ ignores: ['static/**'] },
 	js.configs.recommended,
 	ts.configs.recommendedTypeChecked,
 	svelte.configs.recommended,
