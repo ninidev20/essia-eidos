@@ -31,8 +31,8 @@ export function salaDeRuta(pathname: string): string | null {
 	return SALA.test(sala) ? sala : null;
 }
 
-/** Sitios desde los que se permite conectar. */
-const ORIGENES = new Set(['https://eidos.essia.ninidev20.dev']);
+/** Sitios desde los que se permite conectar: el subdominio y ninidev20.dev/eidos. */
+const ORIGENES = new Set(['https://eidos.essia.ninidev20.dev', 'https://ninidev20.dev']);
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;
 
 /**
