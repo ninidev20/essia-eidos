@@ -29,6 +29,7 @@ void test('rechaza rutas y nombres de sala raros', () => {
 
 void test('solo deja conectar desde Eidos o desde la computadora propia', () => {
 	assert.equal(origenPermitido('https://eidos.essia.ninidev20.dev'), true);
+	assert.equal(origenPermitido('https://ninidev20.dev'), true);
 	assert.equal(origenPermitido('http://localhost:5173'), true);
 	assert.equal(origenPermitido('http://127.0.0.1'), true);
 	assert.equal(origenPermitido(null), false);
@@ -36,6 +37,8 @@ void test('solo deja conectar desde Eidos o desde la computadora propia', () => 
 	assert.equal(origenPermitido('http://eidos.essia.ninidev20.dev'), false);
 	assert.equal(origenPermitido('https://eidos.essia.ninidev20.dev.otro.ejemplo'), false);
 	assert.equal(origenPermitido('http://localhost.otro.ejemplo'), false);
+	assert.equal(origenPermitido('https://ninidev20.dev.otro.ejemplo'), false);
+	assert.equal(origenPermitido('https://otro.ninidev20.dev'), false);
 });
 
 void test('cuenta los mensajes dentro de la ventana y corta al pasarse', () => {
